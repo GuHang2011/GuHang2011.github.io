@@ -1,0 +1,63 @@
+.folio .project-roundup {
+  margin-block: 36px 48px;
+  padding: clamp(20px, 4vw, 36px);
+  color: var(--ink);
+  background: var(--blue-paper);
+  border-top: 3px solid var(--accent);
+}
+.folio .roundup-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-bottom: 20px;
+}
+.folio .roundup-heading h2 {
+  font-size: clamp(23px, 3vw, 30px);
+  line-height: 1.35;
+  margin: 0;
+}
+.folio .roundup-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(20px, 3vw, 36px);
+}
+.folio .roundup-grid > article {
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  padding-block: 20px 6px;
+}
+.folio .roundup-grid > .roundup-feature {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 26px;
+  padding-block: 24px;
+}
+.folio .roundup-grid h3 { font-size: 20px; line-height: 1.45; margin: 6px 0 8px; }
+.folio .roundup-feature h3 { font-size: clamp(23px, 3vw, 31px); }
+.folio .roundup-grid article p { color: var(--muted); line-height: 1.7; margin: 0 0 6px; }
+.folio .roundup-heading p,
+.folio .roundup-grid article p.roundup-meta { color: var(--muted); font-size: 14px; margin: 0; }
+.folio .roundup-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.folio .roundup-feature figure { margin: 0; }
+.folio .roundup-feature img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+.folio .roundup-feature figcaption { color: var(--muted); font-size: 14px; margin-top: 6px; }
+.folio .roundup-grid a,
+.folio .roundup-grid summary {
+  color: var(--accent);
+  padding-block: 10px;
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 44px;
+}
+.folio .roundup-grid a { display: block; width: fit-content; text-decoration: underline; }
+.folio .roundup-grid summary { cursor: pointer; }
+.folio .roundup-grid details > p { padding-bottom: 8px; }
+@media (max-width: 760px) {
+  .folio .roundup-grid,
+  .folio .roundup-grid > .roundup-feature { grid-template-columns: minmax(0, 1fr); }
+  .folio .roundup-grid > article { padding-bottom: 16px; }
+}

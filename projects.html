@@ -59,7 +59,7 @@
 
   <link rel="stylesheet" href="engineering-home.css?v=20261105">
 
-  <link rel="stylesheet" href="learning-timeline.css?v=20261106-minimal"><link rel="stylesheet" href="reading-progress.css?v=20261106-minimal"><link rel="stylesheet" href="minimal-home.css?v=20261106-minimal"><script src="reading-progress.js?v=20261106-minimal" defer></script><link rel="stylesheet" href="portfolio.css?v=20261115-update"></head>
+  <link rel="stylesheet" href="learning-timeline.css?v=20261106-minimal"><link rel="stylesheet" href="reading-progress.css?v=20261106-minimal"><link rel="stylesheet" href="minimal-home.css?v=20261106-minimal"><script src="reading-progress.js?v=20261106-minimal" defer></script><link rel="stylesheet" href="portfolio.css?v=20261115-update"><link rel="stylesheet" href="project-roundup.css?v=20261209"></head>
 
 <body class="folio engineering-home portfolio-home minimal-home folio-directory">
 
@@ -287,7 +287,53 @@ train.py  →  test.py</code></pre><p class="preview-foot" data-en="Illustrative
 
         </div>
 
-        <details aria-labelledby="latest-materials-title" class="latest-materials latest-editorial latest-disclosure"><summary class="latest-heading"><span data-en="Updates worth a closer look" data-zh="近期值得一看" id="latest-materials-title">Updates worth a closer look</span><time datetime="2026-11-25">2026.11.25</time><span aria-hidden="true" class="latest-disclosure-mark">+</span></summary><div class="latest-grid"><article class="latest-lead"><p class="latest-meta">FIELDLENS / v1.9.11</p><h4 data-en="Keep sample drafts through interrupted work" data-zh="保留未完成输入，避免样本信息回退">Keep sample drafts through interrupted work</h4><p data-en="Incomplete collection times and other sample inputs survive image loading failures and workspace navigation. Dashboard theme controls are easier to read." data-zh="图片读取失败或往返工作台时，未完成的采集时间与样本输入仍然保留；大屏换肤按钮的文字更加清晰。">Incomplete collection times and other sample inputs survive image loading failures and workspace navigation. Dashboard theme controls are easier to read.</p><div class="latest-links"><a data-en="Try preset cases ↗" data-zh="体验预置案例 ↗" href="/fieldlens/?demo=1&amp;v=1.9.11#history">Try preset cases ↗</a><a data-en="View project screenshots" data-zh="查看项目截图" href="project-screenshots.html#shot-fieldlens">View project screenshots</a></div></article><article class="latest-lead"><p class="latest-meta">SHUYANG / v2.0.0</p><h4 data-en="Prepare a deployable package" data-zh="把部署前的检查补齐">Prepare a deployable package</h4><p data-en="Production configuration, import limits, H5 subpaths and versioned packages. Source and instructions are available; a live production rollout is not claimed." data-zh="生产配置、导入限额、H5 子路径与版本交付包已有代码和说明，当前仍按单实例试点准备。">Production configuration, import limits, H5 subpaths and versioned packages. Source and instructions are available; a live production rollout is not claimed.</p><a data-en="Read the release notes ↗" data-zh="阅读上线准备说明 ↗" href="https://github.com/GuHang2011/shuyang-home/blob/cb62f91f26dd340d3b4a4029135e8db40ea0fd88/docs/上线准备-v2.0.0.md">Read the release notes ↗</a></article><article><p class="latest-meta">METEOFORMER / INTERACTION</p><h4 data-en="Recover after an interrupted download" data-zh="下载中断之后，能继续处理">Recover after an interrupted download</h4><p data-en="The weather workspace adds progress, cancellation and retry while keeping browsing available. The public forecast remains a saved synthetic snapshot." data-zh="气象工作台提供下载进度、取消与失败重试，传输时仍可浏览页面。公开预报保留合成快照说明。">The weather workspace adds progress, cancellation and retry while keeping browsing available. The public forecast remains a saved synthetic snapshot.</p><a data-en="Try the weather workspace ↗" data-zh="打开气象工作台 ↗" href="https://guhang2011.github.io/meteoformer-weather-system/">Try the weather workspace ↗</a></article><article><p class="latest-meta">NOTEBOOK / 50 NOTES</p><h4 data-en="Check the published page too" data-zh="本地能看，发布后还要查">Check the published page too</h4><p data-en="A release reflection based on the screenshot refresh, with a small public-resource checker and its limits." data-zh="结合截图更新中遇到的漏传资源，记录检查办法，附可运行的公开资源检查示例。">A release reflection based on the screenshot refresh, with a small public-resource checker and its limits.</p><a data-en="Read the new note ↗" data-zh="阅读新笔记 ↗" href="notebook/portfolio-release-checks.html">Read the new note ↗</a></article></div></details>
+        <section class="project-roundup" id="recent-projects" aria-labelledby="recent-projects-title" tabindex="-1">
+  <header class="roundup-heading">
+    <h2 id="recent-projects-title" data-en="Recent project updates" data-zh="近期项目进展">Recent project updates</h2>
+    <p data-en="December 2026" data-zh="2026 年 12 月">December 2026</p>
+  </header>
+  <div class="roundup-grid">
+    <article id="update-playground" class="roundup-feature">
+      <div>
+        <p class="roundup-meta"><time datetime="2026-12-09">2026.12.09</time><span data-en="Local activity kit" data-zh="本地活动包">Local activity kit</span></p>
+        <h3 data-en="Teacher Programming Playground" data-zh="教师编程游乐场">Teacher Programming Playground</h3>
+        <p data-en="A browser-based activity kit with six short challenges. Players can watch a tutorial, practise for 12 seconds or play a scored 60-second round. Practice and official competition have separate records." data-zh="做了一套用浏览器就能玩的活动包，包含六款短挑战。每款都可以先看动画、练习 12 秒，再参加 60 秒计分挑战。练习与正式赛事分别记录。">A browser-based activity kit with six short challenges. Players can watch a tutorial, practise for 12 seconds or play a scored 60-second round. Practice and official competition have separate records.</p>
+        <details>
+          <summary data-en="How timing and scores work" data-zh="开赛与计分怎么做">How timing and scores work</summary>
+          <p data-en="The LAN host can broadcast a 15-second countdown. Each browser starts the game its player selected. The host can export scores and back them up before clearing a round. Local verification passed 132 JavaScript checks and 10 tests of the host service. Venue Wi-Fi and multiple devices are pending on-site verification." data-zh="主机可以统一发出 15 秒倒计时，每台电脑到点启动玩家自己选好的游戏。主持端可以导出成绩，清榜前先备份。本地重跑了 132 项 JavaScript 测试和 10 项主机服务测试。现场 Wi-Fi 与多台设备联机仍待实测。">The LAN host can broadcast a 15-second countdown. Each browser starts the game its player selected. The host can export scores and back them up before clearing a round. Local verification passed 132 JavaScript checks and 10 tests of the host service. Venue Wi-Fi and multiple devices are pending on-site verification.</p>
+        </details>
+      </div>
+      <figure>
+        <img src="assets/project-updates/20261209/playground-snake.webp" width="1166" height="656" loading="lazy" decoding="async" alt="The Snake tutorial shows the playfield, twelve-second timer and score" data-en-alt="The Snake tutorial shows the playfield, twelve-second timer and score" data-zh-alt="贪吃蛇教程界面，显示棋盘、12 秒倒计时和计分">
+        <figcaption data-en="Local screenshot of the Snake tutorial" data-zh="本地实拍 · 贪吃蛇的 12 秒教程">Local screenshot of the Snake tutorial</figcaption>
+      </figure>
+    </article>
+    <article id="update-counselor-erp">
+      <p class="roundup-meta"><time datetime="2026-12-03">2026.12.03</time><span data-en="Local release · v1.9.0" data-zh="本地发布包 · v1.9.0">Local release · v1.9.0</span></p>
+      <h3 data-en="Counselor ERP" data-zh="辅导员 ERP">Counselor ERP</h3>
+      <p data-en="The default sidebar went from 17 entries to 13. In materials collection, clicking a status count opens the matching list and keeps the current student and class filters." data-zh="默认侧栏从 17 个入口收拢到 13 个。材料收集里，点“未交”或“待审”人数可直接打开对应名单，切换状态时保留姓名和班级筛选。">The default sidebar went from 17 entries to 13. In materials collection, clicking a status count opens the matching list and keeps the current student and class filters.</p>
+      <details>
+        <summary data-en="Packaging and verification" data-zh="打包与验证">Packaging and verification</summary>
+        <p data-en="The release includes an Anolis OS deployment guide. This review matched the local ZIP against its SHA-256 checksum and reran all six configuration tests. The release record also reports 270 passing browser regression checks for the production build." data-zh="发布包配有 Anolis OS 部署指南。这次重新核对了 ZIP 的 SHA-256，6 项配置生成测试通过。版本验收记录中，生产构建的 270 项浏览器回归全部通过。">The release includes an Anolis OS deployment guide. This review matched the local ZIP against its SHA-256 checksum and reran all six configuration tests. The release record also reports 270 passing browser regression checks for the production build.</p>
+      </details>
+      <a href="https://guhang2011.github.io/counselor-workflow-showcase/" data-en="Open the separate public workflow demo ↗" data-zh="体验独立的公开流程演示 ↗">Open the separate public workflow demo ↗</a>
+    </article>
+    <article id="update-shuyang">
+      <p class="roundup-meta"><time datetime="2026-12-01">2026.12.01</time><span data-en="Public release · v2.0.8" data-zh="公开版本 · v2.0.8">Public release · v2.0.8</span></p>
+      <h3 data-en="Shuyang Home" data-zh="沭阳之家">Shuyang Home</h3>
+      <p data-en="Marking notifications as read now refreshes counts across the list and navigation. Messages received after a bulk action began stay unread. Calendar export wraps long Chinese titles at 75 UTF-8 bytes per line without splitting characters." data-zh="通知标为已读后，列表和导航角标同步更新。批量操作期间新收到的通知仍保留未读状态。日历导出按每行 75 个 UTF-8 字节折行，中文标题不会被截断。">Marking notifications as read now refreshes counts across the list and navigation. Messages received after a bulk action began stay unread. Calendar export wraps long Chinese titles at 75 UTF-8 bytes per line without splitting characters.</p>
+      <a href="https://github.com/GuHang2011/shuyang-home/commit/47e4dc9da3da3624ffb3f1792128149b628e90f6" data-en="See the v2.0.8 changes ↗" data-zh="查看 v2.0.8 源码改动 ↗">See the v2.0.8 changes ↗</a>
+      <a href="https://guhang2011.github.io/shuyang-home/" data-en="Open the public demo ↗" data-zh="打开公开演示 ↗">Open the public demo ↗</a>
+    </article>
+    <article id="update-fieldlens">
+      <p class="roundup-meta"><time datetime="2026-12-01">2026.12.01</time><span data-en="Public release · v1.9.11" data-zh="公开版本 · v1.9.11">Public release · v1.9.11</span></p>
+      <h3 data-en="FieldLens" data-zh="禾镜 FieldLens">FieldLens</h3>
+      <p data-en="An unfinished sample draft keeps its plot, crop and batch fields when an image fails to load or the user switches detection modes. The dashboard theme controls are also easier to read." data-zh="图片读取失败或切换检测方式时，未填完的样本表单会保留地块、作物和批次。大屏的换肤按钮也改善了文字对比度。">An unfinished sample draft keeps its plot, crop and batch fields when an image fails to load or the user switches detection modes. The dashboard theme controls are also easier to read.</p>
+      <a href="cases/fieldlens/#release-1911" data-en="See the release notes and screenshots ↗" data-zh="看更新说明和实拍截图 ↗">See the release notes and screenshots ↗</a>
+      <a href="/fieldlens/?demo=1&amp;v=1.9.11#workspace" data-en="Open the inspection demo ↗" data-zh="体验巡检工作台 ↗">Open the inspection demo ↗</a>
+    </article>
+  </div>
+</section>
 
 
 
