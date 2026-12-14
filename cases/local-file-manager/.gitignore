@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+reports/
+.file-manager-quarantine/
+.scan-index.sqlite*

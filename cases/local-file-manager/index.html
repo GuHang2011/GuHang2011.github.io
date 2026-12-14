@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122b49">
+  <meta name="description" content="A Python and Tkinter Windows file manager that identifies exact duplicates with SHA-256 and supports a reversible quarantine workflow.">
+  <title>本地文件管理器 · 项目说明 · 顾航</title>
+  <link rel="stylesheet" href="case.css">
+</head>
+<body>
+  <header class="case-nav"><a class="case-brand" href="../../">GH / ENGINEERING</a><nav aria-label="项目导航"><a href="../../projects.html">项目集</a><a href="../../demos/local-file-manager/">交互演示</a></nav></header>
+  <main>
+    <section class="case-hero">
+      <div class="case-hero-inner">
+        <p class="eyebrow">WINDOWS DESKTOP TOOL <span>·</span> PYTHON / TKINTER</p>
+        <p class="case-number">工程案例 · 文件去重与恢复</p>
+        <h1>本地文件管理器<br><em>哪一份该保留？</em></h1>
+        <p class="hero-summary">Windows 桌面工具按内容找出重复文件。你来选择保留哪一份，工具把其余副本移到同一磁盘的隔离区，记录原路径，供之后撤销。</p>
+        <div class="hero-actions"><a class="button button-light" href="../../demos/local-file-manager/">体验交互演示 <span aria-hidden="true">↗</span></a><a class="hero-source" href="https://github.com/GuHang2011/GuHang2011.github.io/tree/main/cases/local-file-manager">查看项目源码 <span aria-hidden="true">↗</span></a></div>
+        <p class="hero-disclaimer">网页演示只使用虚构文件。桌面版在本机运行。</p>
+      </div>
+      <div class="hero-stamp" aria-hidden="true"><span>LOCAL</span><span>ONLY</span><b>SHA</b></div>
+    </section>
+
+    <section class="case-body">
+      <div class="case-grid">
+        <aside class="case-index">
+          <p>本页内容</p>
+          <a href="#workflow">处理流程</a>
+          <a href="#engineering">工程细节</a>
+          <a href="#verification">验证与边界</a>
+          <a href="#source">源码目录</a>
+        </aside>
+        <div class="case-content">
+          <section id="workflow" class="case-section">
+            <p class="section-kicker">01 / WORKFLOW</p>
+            <h2>从扫描到可撤销隔离</h2>
+            <p>例如，两个目录里都有一份 4 字节的 <code>记录.txt</code>。一份写着 <code>same</code>，另一份写着 <code>else</code>。它们的 SHA-256 摘要不同，工具会把两份都留下。如果把第一份原样复制为 <code>备份.txt</code>，副本和原件就会出现在同一组。</p>
+            <ol class="workflow">
+              <li><b>01</b><strong>选择目录</strong><span>浏览当前目录，或启动只读的固定磁盘扫描。</span></li>
+              <li><b>02</b><strong>核验内容</strong><span>先按文件大小分组，再比较 SHA-256 摘要。</span></li>
+              <li><b>03</b><strong>人工选择</strong><span>每组由用户指定保留文件，界面列出待处理路径。</span></li>
+              <li><b>04</b><strong>写入隔离区</strong><span>再次检查文件状态后，同盘移动并保存批次清单。</span></li>
+              <li><b>05</b><strong>需要时撤销</strong><span>先检查整批原路径。任一位置被占用，该批暂停恢复。</span></li>
+            </ol>
+          </section>
+
+          <section id="engineering" class="case-section case-section-split">
+            <div><p class="section-kicker">02 / ENGINEERING</p><h2>隔离后，怎样找回文件？</h2></div>
+            <div class="engineering-copy">
+              <p>假设同一批隔离了两份副本。撤销前，你又在其中一个原位置保存了新文件。程序预检发现冲突后，会让这两份副本都留在隔离区。先核对新文件，腾出原路径，再重试撤销。</p>
+              <ul class="engineering-list">
+                <li><strong>内容去重</strong><span>移动前再次核对内容，避免把已修改的副本当成重复文件。</span></li>
+                <li><strong>路径校验</strong><span>扫描时跳过符号链接和目录联接。恢复时核对清单中的路径范围。</span></li>
+                <li><strong>同盘移动</strong><span>JSON 清单记录原路径和隔离路径。隔离后的文件仍占用磁盘空间。</span></li>
+                <li><strong>恢复保护</strong><span>每恢复一个文件就更新清单，便于操作中断后核对进度。</span></li>
+                <li><strong>只读扫描</strong><span>报告脚本写出 CSV 和 JSON，保留被扫描文件的原位置。</span></li>
+                <li><strong>流式索引</strong><span>全盘报告使用临时 SQLite 索引整理跨目录候选项，完成后清理索引文件。</span></li>
+              </ul>
+            </div>
+          </section>
+
+          <section id="verification" class="case-section">
+            <p class="section-kicker">03 / VERIFICATION</p>
+            <h2>验证记录与适用边界</h2>
+            <div class="verification-grid">
+              <div class="verification-card"><span class="verification-count">14</span><strong>单元测试通过</strong><p>覆盖重复识别、忽略目录、扫描进度、隔离与恢复、跨根路径、SQLite 流式索引、报告生成和文本转义。</p></div>
+              <div class="verification-card"><span class="verification-count">✓</span><strong>语法检查通过</strong><p>app.py、core.py 和全盘扫描入口通过 Python 编译语法检查。</p></div>
+              <div class="verification-card verification-caveat"><span class="verification-count">!</span><strong>运行范围说明</strong><p>本次仅用临时目录和样例文件测试，未运行桌面界面或真实全盘扫描。</p></div>
+            </div>
+            <div class="privacy-warning"><strong>请勿公开扫描报告</strong><span>报告可能包含绝对路径、文件名、哈希与读取错误。公开仓库只保留程序源码和合成测试，不包含本机扫描结果、运行日志或隔离清单。</span></div>
+          </section>
+
+          <section id="source" class="case-section source-section">
+            <p class="section-kicker">04 / SOURCE</p>
+            <h2>源码与运行方式</h2>
+            <p>在 Windows 上使用带 Tkinter 的 Python 3.10 或更新版本。从 <code>cases/local-file-manager</code> 目录运行以下命令。第一行启动桌面工具，关闭窗口后可用第二行运行测试。</p>
+            <div class="source-actions">
+              <a href="https://github.com/GuHang2011/GuHang2011.github.io/blob/main/cases/local-file-manager/README.md">README 与安全说明 ↗</a>
+              <a href="https://github.com/GuHang2011/GuHang2011.github.io/blob/main/cases/local-file-manager/local_file_manager/core.py">核心扫描与文件操作 ↗</a>
+              <a href="https://github.com/GuHang2011/GuHang2011.github.io/blob/main/cases/local-file-manager/local_file_manager/app.py">Tkinter 界面 ↗</a>
+              <a href="https://github.com/GuHang2011/GuHang2011.github.io/blob/main/cases/local-file-manager/local_file_manager/tests/test_core.py">单元测试 ↗</a>
+            </div>
+            <pre><code>py -3 local_file_manager/app.py
+py -3 -m unittest discover -s local_file_manager/tests -v</code></pre>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="case-footer"><a href="../../projects.html">← 返回项目集</a><span>Gu Hang · 2026.12.13</span></footer>
+</body>
+</html>
