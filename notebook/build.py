@@ -4,12 +4,12 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-DATE = "2026-11-15"
+DATE = "2026-12-16"
 VERSION = "20261115-update"
 NAVIGATION_VERSION = "20261119-media"
 NOTEBOOK_SCRIPT_VERSION = "20261118-interactions"
 NOTEBOOK_STYLE_VERSION = "20261120-navigation"
-ORDER = ['portfolio-release-checks', 'mobile-workspace-reading', 'list-selection-scope', 'agent-development-guide', 'agent-runtime-notes', 'portfolio-rework', 'streaming-ui-decisions', 'ai-frontend-reflection', 'energy-weather-reading', 'energy-forecast-baselines', 'weather-dashboard-contracts', 'inventory-scope-review', 'work-center-boundaries', 'notification-read-state', 'backup-restore-review', 'low-code-state-layers', 'low-code-rules', 'low-code-release', 'ai-code-race-review', 'workflow-recovery-review', 'schema-import-review', 'directory-rename-release', 'mobile-response-contracts', 'photo-queue-ownership', 'release-artifact-integrity', 'cross-platform-boundaries', 'request-scope-lifecycle', 'weather-fallback', 'upload-readiness', 'low-code-contracts', 'progressive-demo-loading', 'tft-information-boundary', 'gnn-risk-graphs', 'spatiotemporal-validation', 'research-demo-handoff', "multimodal-gates", "label-budget-ledger", "model-version-rollback", "rag-evaluation", "async-interfaces", "sql-windows", "model-selection", "order-idempotency", "accessible-interactions", "data-quality", "prompt-contracts", "permission-boundaries", "digital-human", "text-to-image", "generative-workflow"]
+ORDER = ['duplicate-review-scope', 'portfolio-release-checks', 'mobile-workspace-reading', 'list-selection-scope', 'agent-development-guide', 'agent-runtime-notes', 'portfolio-rework', 'streaming-ui-decisions', 'ai-frontend-reflection', 'energy-weather-reading', 'energy-forecast-baselines', 'weather-dashboard-contracts', 'inventory-scope-review', 'work-center-boundaries', 'notification-read-state', 'backup-restore-review', 'low-code-state-layers', 'low-code-rules', 'low-code-release', 'ai-code-race-review', 'workflow-recovery-review', 'schema-import-review', 'directory-rename-release', 'mobile-response-contracts', 'photo-queue-ownership', 'release-artifact-integrity', 'cross-platform-boundaries', 'request-scope-lifecycle', 'weather-fallback', 'upload-readiness', 'low-code-contracts', 'progressive-demo-loading', 'tft-information-boundary', 'gnn-risk-graphs', 'spatiotemporal-validation', 'research-demo-handoff', "multimodal-gates", "label-budget-ledger", "model-version-rollback", "rag-evaluation", "async-interfaces", "sql-windows", "model-selection", "order-idempotency", "accessible-interactions", "data-quality", "prompt-contracts", "permission-boundaries", "digital-human", "text-to-image", "generative-workflow"]
 CATEGORIES = {
     "all": {"en": "All topics", "zh": "全部主题"},
     "frontend": {"en": "Frontend", "zh": "前端交互"},
@@ -54,7 +54,7 @@ def frame(title, description, path, body):
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
 <main id="main">{body}</main>
-<footer class="site-footer"><div class="wrap footer-inner"><div><strong>Hang Gu · 顾航</strong>{pair('Development and study notes.','开发与学习记录。','p')}</div><div>{pair('Collection updated 15 November 2026','笔记集更新于 2026-11-15','p')}<a href="../">{pair('Back to portfolio','返回个人主页')}</a><a href="https://github.com/GuHang2011/GuHang2011.github.io/tree/main/notebook">GitHub</a></div></div></footer>
+<footer class="site-footer"><div class="wrap footer-inner"><div><strong>Hang Gu · 顾航</strong>{pair('Development and study notes.','开发与学习记录。','p')}</div><div>{pair('Collection updated ' + DATE,'笔记集更新于 ' + DATE,'p')}<a href="../">{pair('Back to portfolio','返回个人主页')}</a><a href="https://github.com/GuHang2011/GuHang2011.github.io/tree/main/notebook">GitHub</a></div></div></footer>
 <button class="back-top icon-button" type="button" aria-label="Back to top"><img src="../assets/icons/arrow-up.svg" alt=""></button></body></html>
 '''
 
@@ -85,7 +85,7 @@ def render_index(notes):
 {pair('Notes on frontend development, data processing and models, with code and references.','记录前端开发、数据处理和模型学习中的具体问题，附代码和参考资料。','p', 'class="notebook-lead"')}</div>
 <aside class="notebook-margin"><strong>{pair(f'{count} notes, four topics',f'{count} 篇笔记，四个主题')}</strong><a href="energy-weather-reading.html">{pair('Read the energy-meteorology learning path','阅读能源气象学习路线')}</a></aside></section>
 <div class="wrap"><nav class="notebook-routes" aria-label="Suggested reading paths" data-en-label="Suggested reading paths" data-zh-label="建议阅读路径">{paths}</nav></div>
-<section class="wrap notebook-library" id="entries" aria-labelledby="library-title"><div class="library-heading">{pair('All notes','全部笔记','h2','id="library-title"')}<span>{pair('Updated November 2026','更新于 2026 年 11 月')}</span></div>
+<section class="wrap notebook-library" id="entries" aria-labelledby="library-title"><div class="library-heading">{pair('All notes','全部笔记','h2','id="library-title"')}<span>{pair('Updated ' + DATE,'更新于 ' + DATE)}</span></div>
 <form class="notebook-tools" data-notebook-tools hidden role="search"><div class="notebook-search"><label for="note-search">{pair('Search notes','搜索笔记')}</label><input id="note-search" type="search" autocomplete="off" placeholder="Try: Vue, upload, TFT" data-en-placeholder="Try: Vue, upload, TFT" data-zh-placeholder="试试：跨端、上传、TFT"><button type="button" data-note-clear>{pair('Clear','清除')}</button></div>
 <div class="notebook-filters" role="group" aria-label="Note topics" data-en-label="Note topics" data-zh-label="笔记主题">{controls}</div>
 <p data-note-count role="status" aria-live="polite" aria-atomic="true"></p></form>
@@ -107,6 +107,9 @@ def render_article(note, by_slug):
         sid = esc(section['id'])
         toc.append(f'<a href="#{sid}">{tr(section["title"])}</a>')
         text = ''.join(tr(p, 'p') for p in section.get('paragraphs', []))
+        if section.get('demo'):
+            demo = section['demo']
+            text += f'<p><a href="{esc(demo["url"])}">{tr(demo["label"])}</a></p>'
         if section.get('figures'):
             figures = ''.join(f'<figure><a href="{esc(f["src"])}"><img src="{esc(f["src"])}" alt="{esc(f["alt"]["en"])}" data-en-alt="{esc(f["alt"]["en"])}" data-zh-alt="{esc(f["alt"]["zh"])}" width="{int(f["width"])}" height="{int(f["height"])}" loading="lazy" decoding="async"></a>{tr(f["caption"], "figcaption")}</figure>' for f in section['figures'])
             text += '<div class="article-comparison">' + figures + '</div>'

@@ -1,0 +1,105 @@
+{
+  "slug": "duplicate-review-scope",
+  "date": "2026-12-16",
+  "category": "engineering",
+  "kind": "reflection",
+  "minutes": 4,
+  "title": {
+    "zh": "筛选后，哪些文件会被隔离？",
+    "en": "Which files go into quarantine after filtering?"
+  },
+  "summary": {
+    "zh": "搜 .pdf，列表里有两份 PDF，待隔离也有两份。打开清单，却看到了一份 CSV。",
+    "en": "Search for .pdf and you see two PDFs. The quarantine count is also two. Why is one of those files a CSV?"
+  },
+  "basis": {
+    "zh": "按网页演示的六份虚构文件和对应的 JavaScript 整理。网页只给样例加标记，文中的撤销操作不涉及桌面版的文件恢复。",
+    "en": "This walkthrough uses the six synthetic files in the browser demo and the JavaScript that drives it. Undo clears flags on the page. It does not exercise file recovery in the desktop app."
+  },
+  "tags": ["JavaScript", "文件管理", "Undo", "筛选", "重复文件", "本地文件管理器", "Duplicate files", "Selection"],
+  "sections": [
+    {
+      "id": "preview",
+      "title": {"zh": "两个「2」指的是哪几份文件", "en": "Two counts, two different lists"},
+      "paragraphs": [
+        {
+          "zh": "这个页面里有六份样例。两份 PDF 内容相同，两份 CSV 内容也相同，剩下的 Word 文档和文本文件各只有一份。每组重复文件先选定一份要留的，其余的进隔离清单。整个过程只改页面上的样例。",
+          "en": "Of the six sample files, two PDFs match each other and two CSVs match each other. The Word document and text file are unique. You keep one file from each matching pair. The other copy goes on the quarantine list. All changes stay on the page."
+        }
+      ],
+      "demo": {
+        "url": "../demos/local-file-manager/#workspace",
+        "label": {"zh": "打开文件核验台，试试这六份样例 →", "en": "Try the six sample files at the review desk →"}
+      },
+      "bullets": [
+        {
+          "zh": "在「全部」里搜索 .pdf。列表剩下「项目介绍.pdf」和「项目介绍-备份.pdf」。默认保留第一份。",
+          "en": "Under All, search for .pdf. You’ll see 项目介绍.pdf and 项目介绍-备份.pdf. The first one is marked Keep by default."
+        },
+        {
+          "zh": "点「预览隔离清单」。第一条是「备份 / 2026 / 项目介绍-备份.pdf」，第二条是「归档 / 分析记录-副本.csv」。搜 .pdf 隐藏了 CSV 那一组，组里的选择还在。",
+          "en": "Click Review quarantine list. It contains 备份 / 2026 / 项目介绍-备份.pdf and 归档 / 分析记录-副本.csv. The search hid the CSV pair, but its selection still applies."
+        },
+        {
+          "zh": "点「返回检查」，改为保留备份目录里的 PDF，再预览。第一条换成了「资料 / 项目介绍.pdf」。CSV 那条没变，数量也没变。",
+          "en": "Click Go back, choose to keep the PDF in the backup folder, and preview again. The first path changes to 资料 / 项目介绍.pdf. The CSV path and the count stay the same."
+        }
+      ]
+    },
+    {
+      "id": "filter",
+      "title": {"zh": "清空搜索，为什么选中的还是备份", "en": "Why clearing the search keeps your choice"},
+      "paragraphs": [
+        {
+          "zh": "我会接着点「返回检查」，把搜索框清空。这时能看到全部六行，备份那一行依旧勾着。原因很简单，输入关键词时，render() 只用行的 hidden 属性控制显隐，保留项的单选框一直留在原处。",
+          "en": "Go back again and clear the search. All six rows return with the backup PDF still selected. As you type, render() changes each row’s hidden property. The same radio buttons stay in the document."
+        },
+        {
+          "zh": "预览用的 pendingRows() 从全部六行开始找。它跳过单份文件、已隔离的文件和每组选中的保留项。这里没有读 hidden，所以切到「单份文件」后也能预览那两份副本。",
+          "en": "The preview calls pendingRows() on all six rows. It skips unique files, quarantined files and each group’s keeper. It never checks hidden, so even the Unique tab lets you preview both copies."
+        }
+      ],
+      "code": {
+        "language": "JavaScript · app.js",
+        "text": "const pendingRows = () => rows.filter(row => {\n  if (row.dataset.kind !== 'duplicate' || quarantined.has(row.dataset.id)) return false\n  return row.dataset.id !== groupKeeper(row.dataset.group)\n})"
+      },
+      "callout": {
+        "zh": "如果只想整理 PDF，我会在这里停下来。当前演示要求每组保留一份，没有跳过整个 CSV 组的选项。只搜 PDF 也办不到这一点。",
+        "en": "If I only wanted to tidy up PDFs, I’d stop here. This demo requires one keeper in every group. It has no option to skip the CSV group, even with a PDF search active."
+      }
+    },
+    {
+      "id": "undo",
+      "title": {"zh": "撤销后，再看一次路径", "en": "Check the paths again after undo"},
+      "paragraphs": [
+        {
+          "zh": "切回「全部」，确认搜索框为空、备份 PDF 仍是保留项。预览后点「确认样例操作」。资料目录里的 PDF 和归档目录里的 CSV 会显示「已隔离」，待隔离数降到 0，保留项暂时不能改。",
+          "en": "Return to All with an empty search and the backup PDF still selected. Preview and click Confirm sample action. The PDF under 资料 and the CSV under 归档 are marked Quarantined. The pending count drops to zero and the keepers are locked."
+        },
+        {
+          "zh": "点「撤销这次演示操作」。程序把上次记录的两个文件 ID 从隔离集合里移除，保留项重新可选。再预览一次，清单里应该还是「资料 / 项目介绍.pdf」和「归档 / 分析记录-副本.csv」。",
+          "en": "Click Undo this demo action. The app removes the two IDs recorded for the last batch from the quarantine set and unlocks the choices. Preview again. You should still see 资料 / 项目介绍.pdf and 归档 / 分析记录-副本.csv."
+        },
+        {
+          "zh": "我最在意的是最后这一步。假如撤销顺手把单选框恢复成默认值，待隔离数照样会回到 2，可下一次要动的 PDF 就换了。做回归测试时，我会把预览里的两条路径也写进断言。",
+          "en": "That last preview is the check I care about. If Undo accidentally reset the radio buttons, the count would still return to two, but the next action would affect the other PDF. I’d check both paths in a regression test."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://github.com/GuHang2011/GuHang2011.github.io/blob/115c1864ccc8565f511f3f700f9055c9afa06324/demos/local-file-manager/app.js#L53-L93",
+      "label": {"zh": "app.js · 保留项、筛选和待隔离清单", "en": "app.js · Keepers, filters and the pending list"}
+    },
+    {
+      "url": "https://github.com/GuHang2011/GuHang2011.github.io/blob/115c1864ccc8565f511f3f700f9055c9afa06324/demos/local-file-manager/app.js#L114-L162",
+      "label": {"zh": "app.js · 预览、确认和撤销", "en": "app.js · Preview, confirmation and undo"}
+    },
+    {
+      "url": "../cases/local-file-manager/",
+      "label": {"zh": "本地文件管理器 · 桌面版的核验和恢复流程", "en": "Desktop file manager · Verification and recovery"}
+    }
+  ],
+  "related": ["list-selection-scope", "backup-restore-review"]
+}

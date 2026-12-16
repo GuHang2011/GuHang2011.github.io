@@ -66,11 +66,14 @@
       }
     }
   }
-  function restorePreview() {
+  function restorePreview(initial = false) {
     let id = '';
     try { id = decodeURIComponent(location.hash.slice(1)); } catch { /* Use the default preview. */ }
-    const linked = tabs.find(tab => tab.id === id || tab.getAttribute('aria-controls') === id);
+    const panel = document.getElementById(id)?.closest('[data-hero-panel]');
+    const linked = tabs.find(tab => tab.id === id || tab.getAttribute('aria-controls') === panel?.id);
+    if (!linked && !initial && id && id !== 'work') return;
     select(linked || tabs[0]);
+    if (linked) document.getElementById('work').scrollIntoView({block:'start'});
   }
   tabs.forEach((tab, index) => {
     tab.addEventListener('click', () => select(tab, false, 'pushState'));
@@ -86,6 +89,6 @@
     });
   });
   list.hidden = false;
-  restorePreview();
-  addEventListener('hashchange', restorePreview);
+  restorePreview(true);
+  addEventListener('hashchange', () => restorePreview());
 })();

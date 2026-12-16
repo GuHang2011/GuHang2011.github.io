@@ -1,5 +1,9 @@
 # Learning & project reflections · 学习笔记与项目心得
 
+## 2026-12-16 · 重复文件核验
+
+新增[筛选后，哪些文件会被隔离？](duplicate-review-scope.html)。在[六份样例文件](../demos/local-file-manager/#workspace)里改选一份 PDF，核对预览中的两条路径，再试一次撤销。当前共 **51 篇中英双语笔记**。
+
 ## 2026-11-15 · 发布后的检查
 
 新增[本地能看，不代表发布后能看](portfolio-release-checks.html)，从截图不同步、资源漏传和线上检查讲起，附公开资源检查示例。笔记集目前共 **50 篇**；以下保留各批次的历史篇数。
