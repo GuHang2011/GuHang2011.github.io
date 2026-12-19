@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { checkSchema, nextKey, validateField, MAX_FIELDS } from "./schema.mjs";
+import { checkSchema, compareFields, nextKey, validateField, MAX_FIELDS } from "./schema.mjs";
 const initial = JSON.parse(readFileSync(new URL("./schema.json", import.meta.url), "utf8"));
 const field = { key: "sample", label: "Sample", type: "text", required: false };
 test("default schema validates and returns an independent copy", () => {
@@ -51,4 +51,68 @@ test("invalid rule ranges and duplicate options are rejected", () => {
 test("length bounds and translated errors are explicit", () => {
   assert.notEqual(validateField({ ...field, maxLength: 2 }, "abc"), "");
   assert.match(validateField({ ...field, required: true }, "", true), /必填/);
+});
+
+const checked = (...fields) => checkSchema({ ...initial, fields });
+test("select values reject surrounding whitespace but support internal spaces", () => {
+  const select = value => ({ ...field, type: "select", options: [{ value, label: "Code review" }] });
+  for (const value of [" review", "review ", "\treview\n", "　review"]) {
+    assert.throws(() => checked(select(value)), /option/i);
+  }
+  const choice = checked(select("code review")).fields[0];
+  assert.equal(validateField(choice, choice.options[0].value), "");
+});
+test("only compatible field types accept each family of rules", () => {
+  const constraints = [
+    [{ min: 0 }, ["number"]],
+    [{ max: 10 }, ["number"]],
+    [{ minLength: 0 }, ["text", "email", "textarea"]],
+    [{ maxLength: 100 }, ["text", "email", "textarea"]],
+    [{ options: [{ value: "a", label: "A" }] }, ["select"]]
+  ];
+  for (const type of ["text", "email", "textarea", "number", "select", "date"]) {
+    const base = type === "select" ? initial.fields[2] : { ...field, type };
+    for (const [rules, allowed] of constraints) {
+      const check = () => checked({ ...base, ...rules });
+      if (allowed.includes(type)) assert.doesNotThrow(check);
+      else assert.throws(check, undefined, type + ": " + Object.keys(rules)[0]);
+    }
+  }
+});
+test("insertion and deletion alone do not reorder retained fields", () => {
+  const [topic, contact, format, context] = initial.fields;
+  const current = checked(topic, contact, format);
+  const next = checked(field, topic, context, format);
+  assert.deepEqual(compareFields(current, next), {
+    added: ["sample", "context"], removed: ["contact"], changed: [], reordered: false
+  });
+  assert.deepEqual(compareFields(checked(topic), checked(contact)), {
+    added: ["contact"], removed: ["topic"], changed: [], reordered: false
+  });
+});
+test("a move is independent of field edits and input objects are unchanged", () => {
+  const [topic, contact, format, context] = initial.fields;
+  const current = checked(topic, contact, format, context);
+  const next = checked({ ...context, required: true }, { ...topic, label: "Title" }, field, format);
+  const original = structuredClone([current, next]);
+  assert.deepEqual(compareFields(current, next), {
+    added: ["sample"], removed: ["contact"], changed: ["context", "topic"], reordered: true
+  });
+  assert.deepEqual([current, next], original);
+});
+test("schema metadata and nested property order are ignored, option order is significant", () => {
+  const format = initial.fields[2];
+  const current = checked(format);
+  const reverseKeys = obj => Object.fromEntries(Object.entries(obj).reverse());
+  const next = checked({ ...reverseKeys(format), options: format.options.map(reverseKeys) });
+  next.title = "New title";
+  assert.deepEqual(compareFields(current, next), { added: [], removed: [], changed: [], reordered: false });
+  next.fields[0].options.reverse();
+  assert.deepEqual(compareFields(current, next), { added: [], removed: [], changed: ["format"], reordered: false });
+});
+test("a changed option label and a removed field property are both detected", () => {
+  const current = checkSchema(initial), next = checkSchema(initial);
+  next.fields[2].options[1].labelZh = "研讨";
+  delete next.fields[0].placeholder;
+  assert.deepEqual(compareFields(current, next).changed, ["topic", "format"]);
 });

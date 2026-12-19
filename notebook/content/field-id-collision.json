@@ -1,0 +1,127 @@
+{
+  "slug": "field-id-collision",
+  "date": "2026-12-19",
+  "category": "engineering",
+  "kind": "reflection",
+  "minutes": 4,
+  "title": {
+    "zh": "一个叫 count 的字段，为什么让表单报错？",
+    "en": "How a field named count broke form validation"
+  },
+  "summary": {
+    "zh": "一张只有一个输入框的表单，页面里却能找到两个 field-count。校验时，程序读到了显示字段数量的那行字。",
+    "en": "The form had a single input, but the page had two elements with the ID field-count. Validation picked up the field counter."
+  },
+  "basis": {
+    "zh": "用这份单字段配置在本地 Edge 中复现了旧版错误。旧版对应文末的固定提交。示例只在浏览器中校验，不涉及实际申请数据。",
+    "en": "I reproduced the error locally in Edge with the single-field example and the revision linked below. Validation runs in the browser using sample data."
+  },
+  "tags": ["JavaScript", "DOM", "低代码", "field-count", "表单校验", "重复 ID", "getElementById", "badInput", "Schema", "Form validation", "Low-code"],
+  "sections": [
+    {
+      "id": "sample",
+      "title": {"zh": "把表单缩到只剩一个数字框", "en": "One number input was enough"},
+      "paragraphs": [
+        {
+          "zh": "这张表只问一个问题，今天有多少名访客？没填要提醒，填 0 就算答过了。旧版工作台能导入下面这份配置，数字框也显示得很正常。填入 0，点校验，控制台却报了 Cannot read properties of undefined (reading 'badInput')。",
+          "en": "How many people visited today? An empty answer needs a reminder. Zero is a valid answer. The old editor loaded the configuration and displayed the number input. When I entered 0 and ran validation, the console reported Cannot read properties of undefined (reading 'badInput')."
+        },
+        {
+          "zh": "看到 badInput，很容易先去查数字格式。这里有个更快的排查办法，先看程序究竟拿到了哪个元素。",
+          "en": "The name badInput suggests a number format problem. A quicker check here is to see which element the validator actually received."
+        }
+      ],
+      "code": {
+        "language": "JSON",
+        "text": "{\n  \"version\": 1,\n  \"id\": \"demo\",\n  \"title\": \"Visitor count\",\n  \"fields\": [\n    {\n      \"key\": \"count\",\n      \"label\": \"Visitors\",\n      \"labelZh\": \"访客人数\",\n      \"type\": \"number\",\n      \"required\": true,\n      \"min\": 0\n    }\n  ]\n}"
+      }
+    },
+    {
+      "id": "lookup",
+      "title": {"zh": "同一个 ID，浏览器先找到了谁？", "en": "Which element came first?"},
+      "paragraphs": [
+        {
+          "zh": "工作台在预览区顶部放了一个 span，显示用了几个字段。旧版给它取的 ID 是 field-count。下面的表单给每个控件的键加上 field- 前缀，碰上 count，恰好也拼出了 field-count。",
+          "en": "A span above the form shows how many fields are in use. Its old ID was field-count. The renderer builds each control’s ID by adding field- to its key. With count, that produced field-count all over again."
+        },
+        {
+          "zh": "在工作台页面打开开发者工具，把下面两行逐行放进控制台。第一行列出所有匹配的标签，第二行模拟提交时的查找。",
+          "en": "Open the browser console on the studio page and run these lines separately. The first lists every matching tag. The second repeats the lookup used on submit."
+        }
+      ],
+      "code": {
+        "language": "JavaScript",
+        "text": "Array.from(document.querySelectorAll('#field-count'), el => el.tagName)\ndocument.getElementById('field-count')?.tagName"
+      },
+      "callout": {
+        "zh": "旧版依次得到 [“SPAN”, “INPUT”] 和 “SPAN”。getElementById 按文档树顺序返回第一个匹配项。span 没有输入框的 validity 属性，再取 badInput 就会报错。程序还没读到填进去的 0。",
+        "en": "The old page returned [“SPAN”, “INPUT”] and then “SPAN”. getElementById returns the first match in tree order. A span has no validity property, so reading badInput failed before the validator even saw the zero."
+      }
+    },
+    {
+      "id": "fix",
+      "title": {"zh": "保留 count，改计数器的名字", "en": "Keep count and rename the counter"},
+      "paragraphs": [
+        {
+          "zh": "访客人数、库存数量、报名人数，都可能用到 count。把这个词禁掉，每份已有配置都得跟着查一遍。改动更小的办法是把工作台计数器改成 studio-field-count，让 field- 开头的 ID 留给表单控件。",
+          "en": "Visitor totals, stock levels and registrations could all use count. Banning the key would mean reviewing existing forms. Renaming the studio counter to studio-field-count leaves the field- prefix available for form controls."
+        },
+        {
+          "zh": "我还会补查一处容易漏掉的地方。点一下「访客人数」这几个字，光标应当进入数字框。标题的 for 属性也靠 ID 找控件，单独给提交函数换个查询范围，页面里重名的 ID 依然会影响这一步。",
+          "en": "There’s one more check I’d make. Click the Visitors label and watch where focus goes. The label uses its for attribute to find the input by ID. Limiting the submit handler’s search to the form alone would leave the duplicate ID in the label’s way."
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "title": {"zh": "在新版里试一次", "en": "Try the current version"},
+      "paragraphs": [
+        {
+          "zh": "打开下面的示例，先应用草稿。也可以复制上面的 JSON，粘贴进工作台后应用。再用同一份表单做三次检查。",
+          "en": "Open the example below and apply the draft. You can also paste the JSON above into the editor and apply it. Then run these three checks on the same form."
+        }
+      ],
+      "demo": {
+        "url": "../demos/low-code-form/#example-count",
+        "label": {"zh": "打开 count 字段示例 →", "en": "Open the count example →"}
+      },
+      "bullets": [
+        {
+          "zh": "重新执行那两行代码，预期只找到一个 INPUT。点字段标题，检查焦点是否落在数字框里。",
+          "en": "Run the two console lines again. Both should point to a single INPUT. Click the field label and check that the number input gets focus."
+        },
+        {
+          "zh": "留空校验，预期出现必填提示。输入 0 再校验，预期提示消失，表单通过。",
+          "en": "Validate with the input empty. A required-field message should appear. Enter 0 and try again. The message should clear and validation should pass."
+        },
+        {
+          "zh": "把 0 改为 -1。按上面的配置，最小值是 0，这次应该能看到下限提示。这样也能发现有人为了消除报错，顺手把数字校验跳过去了。",
+          "en": "Change 0 to -1. With the minimum set to 0 as above, expect a range error. This catches a tempting shortcut, skipping number validation just to silence the exception."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://github.com/GuHang2011/GuHang2011.github.io/blob/98879e64a9a89a391d13fa0806ccef0ed9765b59/demos/low-code-form/index.html#L44",
+      "label": {"zh": "旧版预览区 · 计数器和表单的先后顺序", "en": "Original preview markup · Counter and form order"}
+    },
+    {
+      "url": "https://github.com/GuHang2011/GuHang2011.github.io/blob/98879e64a9a89a391d13fa0806ccef0ed9765b59/demos/low-code-form/app.js#L25-L45",
+      "label": {"zh": "旧版 app.js · 输入框 ID 和 validity 检查", "en": "Original app.js · Input ID and validity check"}
+    },
+    {
+      "url": "https://github.com/GuHang2011/GuHang2011.github.io/blob/98879e64a9a89a391d13fa0806ccef0ed9765b59/demos/low-code-form/app.js#L103-L108",
+      "label": {"zh": "旧版 app.js · 提交时按 ID 查找字段", "en": "Original app.js · Field lookup on submit"}
+    },
+    {
+      "url": "https://dom.spec.whatwg.org/#dom-nonelementparentnode-getelementbyid",
+      "label": {"zh": "DOM 标准 · getElementById 的返回顺序", "en": "DOM Standard · Match order for getElementById"}
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/label",
+      "label": {"zh": "MDN · label 与表单控件的关联", "en": "MDN · How labels find their controls"}
+    }
+  ],
+  "related": ["schema-import-review", "accessible-interactions"]
+}

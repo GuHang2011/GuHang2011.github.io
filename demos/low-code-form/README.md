@@ -1,36 +1,45 @@
-# Schema-driven Form Studio / 配置驱动表单工作台
+# 低代码表单工作台
 
-一个围绕动态表单、字段配置和校验边界整理的低代码学习示例。它借鉴本地 Vue 教学材料中“字段描述 + 渲染器”的思路，重新使用合成字段和公开代码实现；不等同于原系统，也不包含原始业务配置、数据库、账号或用户数据。
+[在线工作台](https://guhang2011.github.io/demos/low-code-form/) · [访客人数示例](https://guhang2011.github.io/demos/low-code-form/#example-count) · [排错手记](https://guhang2011.github.io/notebook/field-id-collision.html)
 
-## 在线阅读
+打开教学申请表，填写主题，再试一次[重复键示例](https://guhang2011.github.io/demos/low-code-form/#example-invalid)。草稿里前两个字段都叫 `topic`。此时不能应用，放弃草稿后，原先填写的主题还在。
 
-- [在线表单工作台](https://guhang2011.github.io/demos/low-code-form/)
-- [字段 schema](schema.json)
-- [渲染与校验代码](app.js)
+![教学申请表实时预览与字段配置](../../assets/project-previews/20261219/low-code-form-desktop.webp)
 
-## 设计要点
+## 三种操作如何处理输入
 
-- **Schema 与 renderer 分离**：字段的 key、label、type、options 和规则保存在 JSON 结构中，渲染器只负责把受支持的类型映射为原生控件。
-- **显式校验**：必填、邮箱格式、最小长度和选择项规则在提交时统一执行；错误紧邻字段，并通过 `aria-invalid` 和 `aria-describedby` 连接辅助技术。
-- **可观察的配置变化**：在线页支持新增、删除、排序、标题编辑、必填切换，以及文本、邮箱、选择、多行文本、数字、日期六种类型。支持检查并应用 JSON；选项和范围规则可在编辑区调整。
-- **安全边界**：示例只创建受支持的原生控件，不把 schema 当作 HTML 执行。真实项目仍需服务端重新校验、权限判断、持久化和审计。
+| 操作 | 当前表单 | 预览值 |
+| --- | --- | --- |
+| 改标题、移动字段、切换必填 | 直接更新 | 按字段键保留 |
+| 导入错误配置或放弃草稿 | 保持原样 | 保留 |
+| 应用有效 JSON | 整表替换 | 清空，防止新字段误用旧值 |
 
-## 与本地项目的关系
+修改字段类型只清除该字段的值和旧类型配置。草稿尚未处理时，字段编辑和重置会暂时锁定。复制按钮此时复制草稿，方便保留一份再修改。切换中英文会保留草稿，两个语言的字段标题可分别修改。
 
-本例抽取的是通用的“配置驱动表单”设计思想，参考了本地 Vue 项目中的字段描述结构。公开版本使用合成的教学申请字段，未复制原始页面、业务数据或私有配置，也没有宣称这是一个完整低代码平台。
+## 实现
 
-## 本地运行
+- [schema.json](schema.json) 是默认配置。自定义 v1 格式支持文本、邮箱、选择、多行文本、数字和日期，最多 12 项。
+- [schema.mjs](schema.mjs) 检查配置、计算差异并校验输入。新增或移除字段不会单独触发重排提示。
+- [app.js](app.js) 创建原生控件，通过 `aria-describedby` 将错误提示与对应字段关联。预览输入只留在当前页面，刷新后重置。
+- [设计记录](design-notes.md) 说明字段标识、草稿和导入时的取舍。
 
-```bash
-python -m http.server 8000
+## 复查方法
+
+在网站仓库根目录运行以下命令。单元测试只使用 Node.js 内置模块。
+
+```sh
+node --test demos/low-code-form/schema.test.mjs
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
-在网站仓库根目录运行，再打开 `http://localhost:8000/demos/low-code-form/`。项目没有运行时 CDN 或构建依赖。
+浏览器打开 [本地工作台](http://127.0.0.1:8000/demos/low-code-form/)。另开一个终端，在仓库根目录执行可选的 [浏览器检查](browser-check.cjs)。已安装 Playwright 和 Chromium 的环境可跳过前两步。
 
-## 工程笔记与测试
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+node demos/low-code-form/browser-check.cjs
+```
 
-[字段键、输入保留与配置边界](design-notes.md) · [独立校验核心](schema.mjs) · [10 项测试](schema.test.mjs) · [验证记录](../frontend-verification.md)。在本目录执行 `node --test schema.test.mjs`。
+2026-12-19 更新了 [16 项核心测试](schema.test.mjs)。另用浏览器复查重复 ID、标题焦点、错误导入和空值、0、负数三种输入。原始版本的校验过程见 [10 月检查记录](../frontend-verification.md)。
 
-默认配置从 `schema.json` 加载。JSON 导入失败时保留旧配置；成功时清空预览输入，普通排序和语言切换保留输入。复制只写入本机剪贴板；校验不会提交表单，也不会持久化内容。
-
-这是自定义应用 schema v1，不宣称支持 JSON Schema 标准。新增于 2026-10-22，采用 AI 辅助实现与整理，未执行原 Vue 业务系统的集成测试。这里的工程检查不代表原系统验收。
+本例参考 Vue 教学中的动态表单思路，使用合成数据和原生 JavaScript，代码与说明含 AI 辅助。没有提交接口、持久化或后台授权功能，实际业务系统还需在服务端独立校验。

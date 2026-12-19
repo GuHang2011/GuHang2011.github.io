@@ -1,5 +1,9 @@
 # Learning & project reflections · 学习笔记与项目心得
 
+## 2026-12-19 · 低代码表单的重复 ID
+
+新增[一个叫 count 的字段，为什么让表单报错？](field-id-collision.html)。在[表单工作台](../demos/low-code-form/#example-count)应用示例草稿，再试空值和数字 0。文中附最小配置、旧版源码和两行浏览器检查代码。笔记集共 **52 篇中英双语笔记**，下方篇数按当时记录保留。
+
 ## 2026-12-16 · 重复文件核验
 
 新增[筛选后，哪些文件会被隔离？](duplicate-review-scope.html)。在[六份样例文件](../demos/local-file-manager/#workspace)里改选一份 PDF，核对预览中的两条路径，再试一次撤销。当前共 **51 篇中英双语笔记**。

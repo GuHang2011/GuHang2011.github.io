@@ -14,6 +14,15 @@ export function checkSchema(value) {
     if (!shortText(field.label) || !fieldTypes.includes(field.type) || typeof field.required !== "boolean") throw Error("Invalid label, type or required / 字段标题、类型或必填规则非法。");
     if (field.labelZh !== undefined && !shortText(field.labelZh)) throw Error("Invalid Chinese label / 中文标题无效。");
     if (field.placeholder !== undefined && (typeof field.placeholder !== "string" || field.placeholder.length > 160)) throw Error("Placeholder too long / 提示文字过长。");
+    if ((field.minLength !== undefined || field.maxLength !== undefined) && !["text", "email", "textarea"].includes(field.type)) {
+      throw Error(field.key + ": minLength/maxLength require a text, email or textarea field / 长度规则仅适用于文本、邮箱或多行文本。");
+    }
+    if ((field.min !== undefined || field.max !== undefined) && field.type !== "number") {
+      throw Error(field.key + ": min/max require a number field / 数值范围仅适用于数字字段。");
+    }
+    if (field.options !== undefined && field.type !== "select") {
+      throw Error(field.key + ": options require a select field / 选项仅适用于选择字段。");
+    }
     for (const rule of ["minLength", "maxLength"]) if (field[rule] !== undefined && (!Number.isInteger(field[rule]) || field[rule] < 0 || field[rule] > 1000)) throw Error("Invalid length bound / 长度限制应为 0–1000 的整数。");
     if ((field.minLength ?? 0) > (field.maxLength ?? 1000)) throw Error("Minimum exceeds maximum / 最小长度大于最大长度。");
     for (const rule of ["min", "max"]) if (field[rule] !== undefined && (typeof field[rule] !== "number" || !Number.isFinite(field[rule]))) throw Error("Invalid numeric bound / 数字范围无效。");
@@ -23,6 +32,7 @@ export function checkSchema(value) {
       const values = new Set();
       for (const option of field.options) {
         if (!record(option) || !shortText(option.label) || !shortText(option.value, 60) || values.has(option.value)) throw Error("Invalid or duplicate option / 选项无效或重复。");
+        if (option.value !== option.value.trim()) throw Error(field.key + ": Remove leading or trailing whitespace from option values / 请去掉选项值首尾的空白。");
         if (option.labelZh !== undefined && !shortText(option.labelZh)) throw Error("Invalid option translation / 选项译文无效。");
         values.add(option.value);
       }
@@ -30,6 +40,40 @@ export function checkSchema(value) {
   }
   return structuredClone(value);
 }
+
+// Compare JSON values by property name. Array indices encode the order of options.
+function sameValue(left, right) {
+  const pending = [[left, right]];
+  while (pending.length) {
+    const [a, b] = pending.pop();
+    if (a === b) continue;
+    if (a === null || b === null || typeof a !== "object" || typeof b !== "object") return false;
+    if (Array.isArray(a) !== Array.isArray(b)) return false;
+    const keys = Object.keys(a);
+    if (keys.length !== Object.keys(b).length) return false;
+    for (const key of keys) {
+      if (!Object.hasOwn(b, key)) return false;
+      pending.push([a[key], b[key]]);
+    }
+  }
+  return true;
+}
+
+// Inputs are checked schemas. Only shared keys can be moved or edited.
+export function compareFields(current, next) {
+  const before = new Map(current.fields.map(field => [field.key, field]));
+  const after = new Map(next.fields.map(field => [field.key, field]));
+  const oldKeys = [...before.keys()], newKeys = [...after.keys()];
+  const oldShared = oldKeys.filter(key => after.has(key));
+  const newShared = newKeys.filter(key => before.has(key));
+  return {
+    added: newKeys.filter(key => !before.has(key)),
+    removed: oldKeys.filter(key => !after.has(key)),
+    changed: newShared.filter(key => !sameValue(before.get(key), after.get(key))),
+    reordered: newShared.some((key, index) => key !== oldShared[index])
+  };
+}
+
 export function nextKey(fields) {
   const keys = new Set(fields.map(field => field.key)); let index = 1;
   while (keys.has(`field_${index}`)) index++;

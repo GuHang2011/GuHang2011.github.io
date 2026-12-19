@@ -14,7 +14,8 @@
       for (const key of ['project','project-q','projects']) {
         if (current.searchParams.has(key)) target.searchParams.set(key,current.searchParams.get(key));
       }
-      target.hash = id && routes[id]?.startsWith('projects.html#') ? '#' + id : '#work';
+      const sharedProject = document.getElementById(id)?.matches('[data-project-key]');
+      target.hash = id && (sharedProject || routes[id]?.startsWith('projects.html#')) ? '#' + id : '#work';
       location.replace(target); return;
     }
     if (current.searchParams.has('notes') || current.searchParams.has('notes-q')) {
