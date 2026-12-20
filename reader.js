@@ -15,7 +15,10 @@
     try { localStorage.setItem(key, value); } catch { /* Reading controls also work without storage. */ }
   }
 
-  let theme = readPreference(keys.theme, ["light", "dark"], "light");
+  const systemPalette = window.matchMedia?.("(prefers-color-scheme: dark)");
+  const availableThemes = document.querySelector('button[data-reader-theme="system"]')
+    ? ["light", "dark", "system"] : ["light", "dark"];
+  let theme = readPreference(keys.theme, availableThemes, availableThemes.includes("system") ? "system" : "light");
   let motion = readPreference(keys.motion, ["full", "reduce"], "full");
   const systemMotion = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
   let themeMotionTimer;
@@ -27,7 +30,11 @@
   const systemNote = document.getElementById("motion-system-note");
 
   function applyTheme() {
-    root.dataset.readerTheme = theme;
+    const palette = theme === "system" ? (systemPalette?.matches ? "dark" : "light") : theme;
+    root.dataset.readerTheme = palette;
+    if (availableThemes.includes("system")) {
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", palette === "dark" ? "#0e192e" : "#ffffff");
+    }
     themes.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.readerTheme === theme)));
   }
 
@@ -48,13 +55,14 @@
   }
 
   applyTheme();
+  systemPalette?.addEventListener?.("change", () => { if (theme === "system") applyTheme(); });
   applyMotion();
   if (systemMotion?.addEventListener) systemMotion.addEventListener("change", applyMotion);
   else if (systemMotion?.addListener) systemMotion.addListener(applyMotion);
 
   themes.forEach(button => {
     button.addEventListener("click", () => {
-      if (!["light", "dark"].includes(button.dataset.readerTheme)) return;
+      if (!availableThemes.includes(button.dataset.readerTheme)) return;
       if (button.dataset.readerTheme === theme) return;
       const motionAllowed = !systemMotion?.matches && root.dataset.readerMotion !== "reduce";
       if (motionAllowed) {

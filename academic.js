@@ -204,7 +204,15 @@
     }
     (project || target).classList.add("is-visible");
     if (scroll) requestAnimationFrame(() => {
-      target.scrollIntoView({ block: "start", behavior: "instant" });
+      // A deep link into a project should leave its tab controls in view.
+      const showcase = target.closest(".folio-home #work .hero-showcase");
+      const section = showcase?.closest("#work");
+      (section || target).scrollIntoView({ block: "start", behavior: "instant" });
+      const currentTab = showcase?.querySelector('[role="tab"][aria-selected="true"]');
+      if (currentTab && !currentTab.hidden) {
+        currentTab.focus({preventScroll:true});
+        return;
+      }
       if (!target.matches('a,button,input,select,textarea,summary,[tabindex]')) target.tabIndex = -1;
       target.focus({ preventScroll: true });
     });

@@ -1,26 +1,58 @@
 /* Portfolio masthead and selected work. The directory retains its own layout. */
-.folio-home { --mast:#f5f9fd; --marine:#006e71; }
-:root[data-reader-theme=dark] .folio-home { --mast:#10243a; --marine:#79dbcc; }
+body.folio.engineering-home.folio-home {
+ --mast:#eff6ff; --marine:#006d67; --ink:#112d50; --muted:#465e79; --line:#d6e1ef;
+ --accent:#1556bc; --accent-hover:#073b87; --blue-paper:#eff6ff;
+ --landscape:url("assets/valley-day.webp"); --blade:#fff; --rib:#bed9f4;
+}
+:root[data-reader-theme=dark] body.folio.engineering-home.folio-home {
+ --mast:#0d1c38; --paper:#0e192e; --ink:#ecf3ff; --muted:#b5c8dd; --marine:#70d9c7;
+ --accent:#8dc3ff; --accent-hover:#c9e3ff; --line:#2d4461; --blue-paper:#132440;
+ --landscape:url("assets/valley-night.webp"); --blade:#b7d9f2; --rib:#537aa7;
+}
 .folio-home :is(h1,h2,h3,h4,.mast-role,.work-category) {letter-spacing:0}
 .folio-home .site-header .brand-wordmark {font-size:22px;font-weight:700}
-.folio-home .site-header .brand:before {content:""; width:6px; height:22px; background:var(--accent); margin-right:10px; display:inline-block; vertical-align:middle}
+.folio-home .site-header .brand {display:flex;align-items:center;gap:11px}
+.folio-home .brand .mark {width:33px;height:34px;color:var(--accent)}
+.folio-home .reader-toggle {border-radius:50%;background:var(--surface);color:var(--ink)}
+.folio-home .reader-toggle .moon,:root[data-reader-theme=dark] .folio-home .reader-toggle .sun {display:none}
+:root[data-reader-theme=dark] .folio-home .reader-toggle .moon {display:block}
+.folio-home .reader-toggle:hover,.folio-home .reader-toggle[aria-expanded=true]{color:var(--accent);background:var(--accent-soft)}
+.folio-home .reader-panel {width:min(308px,calc(100vw - 36px));padding:18px;max-height:calc(100vh - 86px);max-height:calc(100dvh - 86px);overflow:auto;overscroll-behavior:contain}
+.folio-home .reader-panel .reader-theme-options {gap:8px}
+.folio-home .reader-theme-options button {flex-direction:column;gap:3px;padding:9px 4px;font-size:14px}
+.folio-home .reader-theme-options .symbol {width:20px;height:20px}
 .folio-home .folio-intro {position:relative; isolation:isolate; display:block; padding:0; max-width:none; width:100%; background:var(--mast); overflow:hidden}
-.folio-home .mast-inner {position:relative; padding:52px 0 38px}
-.mast-art {position:absolute;inset:0;width:100%;max-width:none;height:100%;z-index:-1;object-fit:fill}
-:root[data-reader-theme=dark] .mast-art {filter:invert(1) hue-rotate(180deg) brightness(1.7);mix-blend-mode:screen}
-.folio-home .intro-copy {width:42%;max-width:488px}
-.folio-home .mast-role {font-size:16px; line-height:1.5; font-weight:600; color:var(--marine);margin:0 0 14px}
-.folio-home .intro-copy #name {display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;font-size:62px;line-height:1.22;margin:0 0 16px;font-weight:700}
-.folio-home #name .other-name {font-size:30px;font-weight:400;color:var(--muted)}
-.folio-home .intro-bio {font-size:18px;line-height:1.7;font-weight:500;text-wrap:balance}
-.folio-home .intro-description {margin:10px 0 0; font-size:16px;line-height:1.85;text-wrap:pretty}
+.folio-home .mast-inner {position:relative; padding:54px 0 38px}
+.valley {
+ position:absolute;z-index:-1;pointer-events:none;right:0;bottom:0;
+ width:min(calc(50% + 190px),965px);aspect-ratio:20/11;background:var(--landscape) center / 100% 100% no-repeat;
+ --sides:linear-gradient(to right,transparent 3%,#0002 15%,#000a 29%,#000 43%);
+ mask-image:var(--sides),linear-gradient(to bottom,transparent,#000 16%);
+ mask-composite:intersect;
+}
+.valley svg {display:block;width:100%;height:100%}
+@keyframes wind {to {transform:rotate(360deg)}}
+@media (prefers-reduced-motion:no-preference) {
+ :root:not([data-reader-motion=reduce]) .rotor {animation:wind var(--speed) linear infinite;transform-origin:0 0}
+}
+.folio-home .intro-copy {width:43%;max-width:486px}
+.folio-home .mast-role {display:flex;align-items:center;gap:10px;font-size:16px;line-height:1.55;font-weight:600;color:var(--accent);margin:0 0 14px}
+.folio-home .mast-role:before {content:"";width:30px;height:3px;background:var(--marine)}
+.folio-home .intro-copy #name {display:flex;gap:20px;align-items:baseline;flex-wrap:wrap;font-size:68px;line-height:1.22;margin:0 0 16px;font-weight:650}
+.folio-home #name .other-name {font-size:33px;font-weight:400;color:var(--muted)}
+.folio-home .intro-bio {font-size:18px;line-height:1.7;font-weight:500;text-wrap:pretty}
+html[lang^=zh] .folio-home .intro-bio {word-break:keep-all;overflow-wrap:anywhere}
+.folio-home .intro-description {margin:10px 0 0;font-size:17px;line-height:1.8;text-wrap:pretty}
 .folio-home .intro-actions {margin-top:22px}
 .folio-home .intro-actions a {min-height:46px;border-radius:6px; font-size:16px;padding:8px 24px}
-.folio-home .intro-actions .button-secondary {background:var(--paper);border-color:var(--line)}
-.folio-home .intro-social {margin-top:8px}
+.folio-home .intro-actions .button-secondary {background:var(--paper);border-color:var(--line);color:var(--ink)}
+.folio-home .intro-actions .button-secondary:hover {color:var(--accent);border-color:currentColor}
+.folio-home .intro-social {display:flex;flex-wrap:wrap;gap:0 22px;margin-top:8px}
 .folio-home .intro-social a {font-size:15px;color:var(--accent)}
+.folio-home .intro-social a:hover,.folio-home .screenshot-heading-links a:hover {text-decoration:underline}
 .latest-line {display:flex;align-items:center;justify-content:space-between;gap:8px 24px;border-bottom:1px solid var(--line);padding-block:16px}
 .latest-line strong {color:var(--ink);flex-shrink:0}
+.news-title {display:flex;gap:10px;align-items:center;color:var(--marine)}
 .latest-line a {display:flex;min-height:44px;align-items:baseline;gap:12px;padding:9px 0;line-height:1.6;color:var(--ink);font-size:15px}
 .latest-line time {color:var(--marine);font-size:14px;font-variant-numeric:tabular-nums}
 .latest-line a:hover span {text-decoration:underline;color:var(--accent)}
@@ -31,14 +63,17 @@
 .folio-home .screenshot-heading-links a {min-height:44px;display:flex;align-items:center;font-size:15px}
 .folio-home #work .hero-showcase {max-width:none;border:none;padding:0;background:transparent;box-shadow:none}
 .folio-home .hero-project-tabs {margin:0 0 26px;border:none;border-radius:0;border-bottom:1px solid var(--line);padding:0;gap:32px;justify-content:flex-start}
-.folio-home .hero-project-tabs button {flex:none;min-height:48px;cursor:pointer;padding:8px 4px;border-bottom:3px solid transparent;border-radius:0;font-size:16px;transition:color .2s,border-color .2s}
+.folio-home .hero-project-tabs button {display:inline-flex;align-items:center;justify-content:center;gap:9px;flex:none;min-height:50px;cursor:pointer;padding:8px 8px;border-bottom:3px solid transparent;border-radius:0;font-size:17px;transition:color .2s,border-color .2s}
 .folio-home #work .hero-project-tabs button[aria-selected=true] {color:var(--accent);background:transparent;border-color:var(--accent)}
+.folio-home .hero-project-tabs .symbol {flex:none}
+.folio-home #work .hero-project-tabs button:hover {background:var(--accent-soft);color:var(--accent)}
 .folio-home .selected-work {display:block}
 .folio-home [data-hero-panel][hidden],.folio-home [data-project-tabs][hidden]{display:none}
 .folio-home [data-hero-panel]:focus-visible{outline:2px solid var(--accent);outline-offset:6px}
 .folio-home .selected-work .work-feature {grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);padding:0;gap:44px;align-items:center}
-.folio-home .work-visual button {border-radius:8px;background:var(--work-paper);cursor:zoom-in;padding:12px}
-.folio-home .work-visual img {display:block;max-height:none;aspect-ratio:1.6;height:auto;object-fit:contain}
+.folio-home .work-visual button {border-radius:10px;background:var(--work-paper);cursor:zoom-in;padding:10px}
+.folio-home .work-visual img {display:block;max-height:none;aspect-ratio:auto;height:auto;object-fit:contain;border-radius:4px}
+.folio-home .work-visual .enlarge-label {font-size:14px;padding:6px 4px 0}
 .folio-home .work-category {color:var(--marine);font-size:15px}
 .folio-home .work-copy h3 {font-size:27px;margin-bottom:12px}
 .folio-home .work-actions a {min-height:44px}
@@ -51,37 +86,48 @@
 .folio-home #home-lab,.folio-home #notebook,.folio-home #research {padding-block:52px}
 .folio-home #home-lab .work-update {min-width:0}
 .folio-home #home-lab .update-label {color:var(--marine);font-size:14px}
+.folio-home .research-pair {gap:36px}
+.folio-home .research-brief {padding-top:18px;border-top:2px solid var(--accent);display:flex;flex-direction:column;align-items:flex-start}
+.folio-home .research-brief:nth-child(2) {border-color:var(--marine)}
+.folio-home .research-brief .status {color:var(--muted);font-size:15px}
+.folio-home .research-brief h3 {margin-bottom:8px}
+.folio-home .research-brief a {margin-top:auto}
+.folio-home .research-guide {font-size:16px}
+.folio-home .update-image img {height:auto;aspect-ratio:auto;object-fit:contain}
 .folio-home .home-notes {grid-template-columns:1fr 1fr;gap:0 40px}
 .folio-home #notebook .home-note {padding:24px 0;grid-row:auto;border:none;border-top:1px solid var(--line);background:transparent;border-radius:0}
-.folio-home #notebook .home-note h3 {font-size:21px;line-height:1.55;margin-block:10px}
+.folio-home #notebook .home-note h3 {max-width:none;font-size:21px;line-height:1.55;margin-block:10px}
 .folio-home #notebook .home-note p {font-size:16px;line-height:1.8}
 .folio-home #notebook .home-note .learning-entry-meta {color:var(--marine);font-size:14px;margin-bottom:0}
 .folio-home #notebook .home-note .learning-entry-foot {padding-top:10px;gap:0 14px}
 .folio-home #notebook .home-note .learning-entry-foot a {font-size:15px}
 .folio-home #notebook .home-note .learning-entry-foot span {margin-right:auto}
 .folio-home :is(button,summary) {cursor:pointer}
-@media(min-width:1600px) {
- .folio-home .intro-copy {width:40%}
- .mast-art {width:1600px;left:calc(50% - 800px)}
+@media(min-width:1580px) {
+ .valley {right:calc(50% - 790px);--sides:linear-gradient(to right,transparent,#000 40%,#000 90%,transparent)}
 }
 @media(max-width:1060px){
- .folio-home .intro-copy {width:48%}
- .folio-home .mast-art {left:7%}
+ .folio-home .intro-copy {width:46%}
+ .folio-home .valley {width:66%;--sides:linear-gradient(to right,transparent 13%,#000 43%)}
+ .folio-home .mast-inner {padding:36px 0 24px}
+ .folio-home .mast-role {font-size:15px}
+ .folio-home .intro-description {font-size:16px}
  .folio-home .intro-copy #name {font-size:50px}
  .folio-home .latest-line {display:grid;grid-template-columns:1.4fr 1.15fr 1fr;gap:4px 16px;align-items:baseline}
- .latest-line strong {grid-column:1/-1}
+ .news-title {grid-column:1/-1}
  .folio-home .selected-work .work-feature {gap:24px;grid-template-columns:1.1fr 1fr}
 }
 @media(max-width:800px) {
  .folio-home .wrap {width:calc(100% - 40px)}
  .folio-home .intro-copy {width:100%;max-width:620px}
  .folio-home .mast-inner {padding:32px 0 0}
- .folio-home .folio-intro {padding-bottom:148px}
- .folio-home .mast-art {inset:auto 0 0 auto;width:100%;height:155px;object-fit:cover;object-position:right 35%}
+ .folio-home .folio-intro {padding-bottom:43vw}
+ .folio-home .valley {width:100%;mask-image:linear-gradient(to bottom,transparent 5%,#000 26%)}
  .folio-home .intro-copy #name {font-size:44px;margin-bottom:10px;gap:14px}
  .folio-home #name .other-name {font-size:23px}
  .folio-home .mast-role {font-size:15px;margin-bottom:8px}
  .folio-home .intro-bio {font-size:17px}
+ .folio-home .intro-description {font-size:16px;margin-top:6px}
  .folio-home .intro-actions {margin-top:15px;gap:10px}
  .folio-home .intro-actions a {padding-inline:18px}
  .folio-home .intro-social {margin-top:2px}
@@ -90,7 +136,7 @@
  .folio-home #work .folio-heading {align-items:start;flex-direction:column;gap:4px}
  .folio-home #work .screenshot-heading-links {gap:2px 16px}
  .folio-home .hero-project-tabs {gap:10px;justify-content:space-between;margin-bottom:20px}
- .folio-home .hero-project-tabs button {font-size:15px;flex:1;padding-inline:0}
+ .folio-home .hero-project-tabs button {font-size:15px;flex:1;padding-inline:0;gap:6px}
  .folio-home .selected-work .work-feature,.folio-home .home-notes {grid-template-columns:minmax(0,1fr)}
  .folio-home .work-visual button {padding:6px}
  .folio-home .work-visual img {min-height:0}
@@ -101,13 +147,22 @@
  .folio-home .latest-line {display:block}
  .latest-line strong{display:block;margin:4px 0}
  .latest-line a {gap:16px;min-height:46px}
- .folio-home .mast-art {width:165%;height:154px;object-fit:fill}
+ .folio-home .hero-project-tabs .symbol {display:none}
+ .folio-home .mast-role:before {width:21px}
+ .folio-home .intro-social {gap:0 16px}
+ .folio-home .news-title {gap:8px}
+ .folio-home .brand .mark {width:28px;height:28px}
  .folio-home .work-directory {display:grid}
 }
 @media(max-width:365px) {
  .folio-home .wrap {width:calc(100% - 32px)}
  .folio-home .site-header .brand-wordmark {font-size:18px}
- .folio-home .site-header .brand:before {margin-right:6px;width:4px;height:18px}
+ .folio-home .site-header .brand {gap:6px}
+ .folio-home .brand .mark {width:22px;height:24px}
+ .folio-home .mast-role {font-size:14px}
+ .folio-home .mast-role:before {display:none}
+ .folio-home .intro-social {gap:0 12px}
+ .folio-home .intro-social a {font-size:14px}
  .folio-home .header-inner {gap:4px}
  .folio-home .intro-actions a {padding-inline:14px}
  .folio-home .intro-copy #name {font-size:38px}
@@ -118,15 +173,17 @@
 }
 @media(max-width:660px) and (max-height:740px) {
  .folio-home .mast-inner {padding-top:18px}
- .folio-home .folio-intro {padding-bottom:62px}
- .folio-home .mast-art {height:66px;width:120%}
+ .folio-home .folio-intro {padding-bottom:39vw}
+ .folio-home .valley {mask-image:linear-gradient(to bottom,transparent 17%,#000 34%)}
  .folio-home .intro-description {line-height:1.6}
  .folio-home .latest-line {padding-top:10px}
 }
 @media(prefers-reduced-motion:reduce){.folio-home *{animation:none!important;transition:none!important}}
+:root[data-reader-motion=reduce]{scroll-behavior:auto!important}
 :root[data-reader-motion=reduce] .folio-home *{animation:none!important;transition:none!important}
 @media print {
- .folio-home .mast-art,.folio-home .hero-project-tabs {display:none}
+ .folio-home .valley,.folio-home .hero-project-tabs {display:none}
+ .folio-home .folio-intro {padding-bottom:0}
  .folio-home .intro-copy{width:100%}
  .folio-home #work [data-hero-panel][hidden]{display:block!important}
 }

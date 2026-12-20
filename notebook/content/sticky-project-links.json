@@ -1,0 +1,156 @@
+{
+  "slug": "sticky-project-links",
+  "date": "2026-12-20",
+  "category": "frontend",
+  "kind": "reflection",
+  "minutes": 4,
+  "title": {
+    "zh": "跳到了项目，为什么看不到切换按钮？",
+    "en": "I landed on the right project. Where did the tabs go?"
+  },
+  "summary": {
+    "zh": "从链接打开低代码表单，截图已经在眼前，切换项目的按钮却藏在了导航栏后面。两段脚本把页面滚到了不同的位置。",
+    "en": "The link opened the right form studio screenshot, but the sticky header covered the project tabs. Two scripts had scrolled to different targets."
+  },
+  "basis": {
+    "zh": "坐标取自旧版首页在 Edge 中的一次复查，视口为 390 × 844 CSS 像素。文末链接指向当时的源码。最后一节列的是复查步骤，其他设备上的坐标会随排版变化。",
+    "en": "The measurements come from one check of the previous homepage in Edge with a 390 × 844 CSS pixel viewport. The source links point to that revision. The final section is a checklist. Coordinates vary with the layout."
+  },
+  "tags": [
+    "JavaScript",
+    "scrollIntoView",
+    "键盘焦点",
+    "锚点",
+    "吸顶导航",
+    "切换按钮",
+    "Hash",
+    "Sticky header",
+    "project-low-code",
+    "requestAnimationFrame",
+    "focus"
+  ],
+  "sections": [
+    {
+      "id": "measure",
+      "title": {
+        "zh": "往回滚一点，按钮就出来了",
+        "en": "Scroll back a little and the tabs appear"
+      },
+      "paragraphs": [
+        {
+          "zh": "从首页开头往下读，先看到“代表项目”，再看到三个切换按钮。可把低代码表单的链接直接发给别人，打开后却只看得到项目截图。往页面顶部滚一点，按钮才露出来。",
+          "en": "When you scroll down from the top, three tabs sit just below Selected work. Follow a direct link to the form studio and you could land on its screenshot with no tabs in sight. A short scroll back toward the top revealed them."
+        },
+        {
+          "zh": "在旧版页面里打开 #project-low-code，等页面停稳，再在控制台量两个位置。一个是导航栏的下沿，另一个是项目标签栏的上下沿。",
+          "en": "On the old homepage, open #project-low-code and let the page settle. In the browser console, compare the bottom of the header with the top and bottom of the tab bar."
+        }
+      ],
+      "code": {
+        "language": "JavaScript",
+        "text": "(() => {\n  const rect = selector =>\n    document.querySelector(selector).getBoundingClientRect()\n  const header = rect('.site-header')\n  const tabs = rect('[data-project-tabs]')\n  return {\n    headerBottom: header.bottom,\n    tabsTop: tabs.top,\n    tabsBottom: tabs.bottom\n  }\n})()"
+      },
+      "callout": {
+        "zh": "在 390 × 844 的视口里，导航栏下沿约在 64 像素处，标签栏从约 6 像素延伸到 54 像素。整排按钮都在视口内，也都在导航栏下面。只检查按钮是否存在，测不出这个问题。",
+        "en": "In a 390 × 844 viewport, the header ended at about 64 px. The tabs ran from roughly 6 to 54 px. They were inside the viewport but entirely behind the header. A test for their presence alone would pass."
+      }
+    },
+    {
+      "id": "trace",
+      "title": {
+        "zh": "谁最后一次滚动了页面",
+        "en": "Which scroll happened last?"
+      },
+      "paragraphs": [
+        {
+          "zh": "看旧版的 portfolio-home.js，restorePreview 先选中低代码表单，再让整个 #work 区域滚到视口上方。只读这一段，很难解释标签为什么会消失。",
+          "en": "In the old portfolio-home.js, restorePreview selected the form studio and scrolled the whole #work section into view. That alone didn’t explain the missing tabs."
+        },
+        {
+          "zh": "再搜一次 scrollIntoView。通用导航脚本 academic.js 里的 revealTarget 也读了同一个链接。它把滚动安排在 requestAnimationFrame 回调里，目标是项目正文 article。正文排在标签栏后面，第二次定位又把按钮推到了导航栏背后。",
+          "en": "Searching for scrollIntoView turned up a second handler. The shared revealTarget function in academic.js read the same link and scheduled a scroll in requestAnimationFrame. Its target was the project article, which comes after the tabs. That later scroll moved the controls behind the header."
+        }
+      ]
+    },
+    {
+      "id": "focus",
+      "title": {
+        "zh": "滚动位置和键盘焦点分开处理",
+        "en": "Separate the scroll target from keyboard focus"
+      },
+      "paragraphs": [
+        {
+          "zh": "链接仍然指向具体项目，这样复制网址或按后退键时，页面能恢复对应的项目。滚动时则把“代表项目”这一整段带进视口，让读者看得见还有哪些项目可以选。",
+          "en": "Keep the individual project in the URL so a shared link or a trip through browser history can restore it. Scroll to the whole Selected work section so readers can also see the other choices."
+        },
+        {
+          "zh": "如果还要用脚本移动键盘焦点，可以用 focus({ preventScroll: true })。否则浏览器为显示焦点可能再滚动一次。最后用键盘实际操作，确认焦点落在看得见的位置。",
+          "en": "When moving keyboard focus in code, focus({ preventScroll: true }) avoids an extra scroll to reveal the focused element. Then try the keyboard and check that you can see where focus landed."
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "title": {
+        "zh": "拿同一个链接再走一遍",
+        "en": "Check the same link again"
+      },
+      "demo": {
+        "url": "../#project-low-code",
+        "label": {
+          "zh": "直接打开首页的低代码表单项目 →",
+          "en": "Jump to the form studio on the homepage →"
+        }
+      },
+      "bullets": [
+        {
+          "zh": "直接打开链接，先别滚动。应当能看到项目切换按钮，选中的是“低代码表单”，下方也是对应的截图。",
+          "en": "Open the link without scrolling. The tabs should be visible, with the form studio selected and its screenshot below."
+        },
+        {
+          "zh": "用 Tab 键移到项目标签，按左右方向键切换。观察选中项、焦点和项目正文是否一致。",
+          "en": "Tab to the project controls and switch with the arrow keys. Check that focus, the selected tab and the project content agree."
+        },
+        {
+          "zh": "再用鼠标点另一个项目，按浏览器后退键。切到英文或缩窄窗口后重新打开链接，按当前页面的导航栏下沿判断是否遮挡。",
+          "en": "Click a different project and use the browser’s Back button. Reopen the link in the other language or at a narrower width. Check against the actual bottom edge of the header."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://github.com/GuHang2011/GuHang2011.github.io/blob/dc8bbcd3351d95d3b11c1f6285a7c1a69864850c/portfolio-home.js",
+      "label": {
+        "zh": "旧版项目切换逻辑 · restorePreview",
+        "en": "Previous project tab handler · restorePreview"
+      }
+    },
+    {
+      "url": "https://github.com/GuHang2011/GuHang2011.github.io/blob/dc8bbcd3351d95d3b11c1f6285a7c1a69864850c/academic.js",
+      "label": {
+        "zh": "旧版通用导航 · revealTarget",
+        "en": "Previous navigation handler · revealTarget"
+      }
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect",
+      "label": {
+        "zh": "MDN · 元素相对于视口的位置",
+        "en": "MDN · Element.getBoundingClientRect()"
+      }
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus",
+      "label": {
+        "zh": "MDN · 设置焦点与 preventScroll 选项",
+        "en": "MDN · HTMLElement.focus() and preventScroll"
+      }
+    }
+  ],
+  "related": [
+    "mobile-workspace-reading",
+    "accessible-interactions",
+    "field-id-collision"
+  ]
+}
