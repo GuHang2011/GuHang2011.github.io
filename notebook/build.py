@@ -4,12 +4,12 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-DATE = "2026-12-20"
+DATE = "2026-12-21"
 VERSION = "20261115-update"
 NAVIGATION_VERSION = "20261119-media"
 NOTEBOOK_SCRIPT_VERSION = "20261118-interactions"
 NOTEBOOK_STYLE_VERSION = "20261120-navigation"
-ORDER = ['sticky-project-links', 'field-id-collision', 'duplicate-review-scope', 'portfolio-release-checks', 'mobile-workspace-reading', 'list-selection-scope', 'agent-development-guide', 'agent-runtime-notes', 'portfolio-rework', 'streaming-ui-decisions', 'ai-frontend-reflection', 'energy-weather-reading', 'energy-forecast-baselines', 'weather-dashboard-contracts', 'inventory-scope-review', 'work-center-boundaries', 'notification-read-state', 'backup-restore-review', 'low-code-state-layers', 'low-code-rules', 'low-code-release', 'ai-code-race-review', 'workflow-recovery-review', 'schema-import-review', 'directory-rename-release', 'mobile-response-contracts', 'photo-queue-ownership', 'release-artifact-integrity', 'cross-platform-boundaries', 'request-scope-lifecycle', 'weather-fallback', 'upload-readiness', 'low-code-contracts', 'progressive-demo-loading', 'tft-information-boundary', 'gnn-risk-graphs', 'spatiotemporal-validation', 'research-demo-handoff', "multimodal-gates", "label-budget-ledger", "model-version-rollback", "rag-evaluation", "async-interfaces", "sql-windows", "model-selection", "order-idempotency", "accessible-interactions", "data-quality", "prompt-contracts", "permission-boundaries", "digital-human", "text-to-image", "generative-workflow"]
+ORDER = ['bayes-rain-alerts', 'rain-forecast-verification', 'agent-draft-receipt', 'sticky-project-links', 'field-id-collision', 'duplicate-review-scope', 'portfolio-release-checks', 'mobile-workspace-reading', 'list-selection-scope', 'agent-development-guide', 'agent-runtime-notes', 'portfolio-rework', 'streaming-ui-decisions', 'ai-frontend-reflection', 'energy-weather-reading', 'energy-forecast-baselines', 'weather-dashboard-contracts', 'inventory-scope-review', 'work-center-boundaries', 'notification-read-state', 'backup-restore-review', 'low-code-state-layers', 'low-code-rules', 'low-code-release', 'ai-code-race-review', 'workflow-recovery-review', 'schema-import-review', 'directory-rename-release', 'mobile-response-contracts', 'photo-queue-ownership', 'release-artifact-integrity', 'cross-platform-boundaries', 'request-scope-lifecycle', 'weather-fallback', 'upload-readiness', 'low-code-contracts', 'progressive-demo-loading', 'tft-information-boundary', 'gnn-risk-graphs', 'spatiotemporal-validation', 'research-demo-handoff', "multimodal-gates", "label-budget-ledger", "model-version-rollback", "rag-evaluation", "async-interfaces", "sql-windows", "model-selection", "order-idempotency", "accessible-interactions", "data-quality", "prompt-contracts", "permission-boundaries", "digital-human", "text-to-image", "generative-workflow"]
 CATEGORIES = {
     "all": {"en": "All topics", "zh": "全部主题"},
     "frontend": {"en": "Frontend", "zh": "前端交互"},
@@ -34,6 +34,8 @@ def pair(en, zh, tag="span", attrs=""):
 
 def frame(title, description, path, body):
     extra_style = '<link rel="stylesheet" href="practice.css?v=20261108">' if path in ['portfolio-rework.html', 'streaming-ui-decisions.html'] else ''
+    if 'data-rain-exercise=' in body:
+        extra_style += '<link rel="stylesheet" href="rain-exercise.css"><script defer src="rain-exercise.js"></script>'
     script_version = NOTEBOOK_SCRIPT_VERSION if path else "20261127-directory"
     return f'''<!doctype html>
 <html lang="en" data-title-en="{esc(title['en'])} | Hang Gu" data-title-zh="{esc(title['zh'])} | 顾航">
@@ -75,7 +77,7 @@ def render_index(notes):
     controls = ''.join(f'<button type="button" data-note-topic="{key}" aria-pressed="{str(key == "all").lower()}">{tr(label)}</button>' for key, label in CATEGORIES.items())
     routes = [
         ('frontend', 'Frontend interaction', '前端交互', 'Async responses · focus · accessibility', '异步响应 · 焦点 · 可访问性'),
-        ('models', 'Models and evaluation', '模型与评估', 'TFT inputs · graph edges · model selection', 'TFT 输入 · 图边语义 · 模型选择'),
+        ('models', 'Models and evaluation', '模型与评估', 'Bayes · forecast verification · TFT', '贝叶斯 · 预报检验 · TFT'),
         ('engineering', 'Engineering practice', '工程开发', 'State transitions · retries · authorization', '状态迁移 · 重试 · 权限'),
         ('data', 'Data processing', '数据处理', 'SQL windows · conflicts · traceability', 'SQL 窗口 · 冲突处理 · 可追溯性'),
     ]
@@ -83,7 +85,7 @@ def render_index(notes):
     body = f'''<section class="notebook-intro wrap"><div><p class="notebook-kicker">{pair('Research & engineering notebook','研究与工程笔记')}</p>
 {pair('Notes from practice','学习与实践笔记','h1')}
 {pair('Notes on frontend development, data processing and models, with code and references.','记录前端开发、数据处理和模型学习中的具体问题，附代码和参考资料。','p', 'class="notebook-lead"')}</div>
-<aside class="notebook-margin"><strong>{pair(f'{count} notes, four topics',f'{count} 篇笔记，四个主题')}</strong><a href="energy-weather-reading.html">{pair('Read the energy-meteorology learning path','阅读能源气象学习路线')}</a></aside></section>
+<aside class="notebook-margin"><strong>{pair(f'{count} notes, four topics',f'{count} 篇笔记，四个主题')}</strong><a href="?q=两本书#entries">{pair('Two books on rain alerts','两本书读懂降雨提醒')}</a><a href="energy-weather-reading.html">{pair('Energy meteorology reading path','能源气象学习路线')}</a></aside></section>
 <div class="wrap"><nav class="notebook-routes" aria-label="Suggested reading paths" data-en-label="Suggested reading paths" data-zh-label="建议阅读路径">{paths}</nav></div>
 <section class="wrap notebook-library" id="entries" aria-labelledby="library-title"><div class="library-heading">{pair('All notes','全部笔记','h2','id="library-title"')}<span>{pair('Updated ' + DATE,'更新于 ' + DATE)}</span></div>
 <form class="notebook-tools" data-notebook-tools hidden role="search"><div class="notebook-search"><label for="note-search">{pair('Search notes','搜索笔记')}</label><input id="note-search" type="search" autocomplete="off" placeholder="Try: Vue, upload, TFT" data-en-placeholder="Try: Vue, upload, TFT" data-zh-placeholder="试试：跨端、上传、TFT"><button type="button" data-note-clear>{pair('Clear','清除')}</button></div>
@@ -107,6 +109,9 @@ def render_article(note, by_slug):
         sid = esc(section['id'])
         toc.append(f'<a href="#{sid}">{tr(section["title"])}</a>')
         text = ''.join(tr(p, 'p') for p in section.get('paragraphs', []))
+        if 'exercise' in section:
+            assert section['exercise'] in ('base', 'policy')
+            text += f'<div data-rain-exercise="{section["exercise"]}" hidden></div>'
         if section.get('demo'):
             demo = section['demo']
             text += f'<p><a href="{esc(demo["url"])}">{tr(demo["label"])}</a></p>'
@@ -121,7 +126,8 @@ def render_article(note, by_slug):
         if section.get('callout'):
             text += tr(section['callout'], 'p', 'class="notebook-callout"')
         sections.append(f'<section id="{sid}" class="article-section">{tr(section["title"],"h2")}{text}</section>')
-    sources = ''.join(f'<li><a href="{esc(s["url"])}">{tr(s["label"])}</a></li>' for s in note['sources'])
+    sources = ''.join(f'<li><a href="{esc(s["url"])}">{tr(s["label"])}</a></li>' if s.get('url')
+                      else f'<li>{tr(s["label"])}</li>' for s in note['sources'])
     related = ''.join(f'<a href="{slug}.html">{tr(by_slug[slug]["title"])}</a>' for slug in note.get('related', []) if slug in by_slug)
     body = f'''<div class="wrap article-top"><a href="./">{pair('← All notes','← 全部笔记')}</a><button type="button" data-print>{pair('Print / save PDF','打印 / 保存 PDF')}</button></div>
 <header class="wrap article-heading"><div class="article-meta">{tr(CATEGORIES[note['category']])}<time datetime="{note_date}">{note_date.replace('-', '.')}</time>{pair(str(note['minutes'])+' min read','约 '+str(note['minutes'])+' 分钟')}</div>

@@ -130,14 +130,21 @@
     },
     {
       "id": "run-example",
+      "demo": {
+        "url": "../demos/agent-workbench/",
+        "label": {
+          "zh": "在浏览器里试一次保存、拒绝或确认过期 →",
+          "en": "Try approval, refusal or expiry in the browser →"
+        }
+      },
       "title": {
         "zh": "运行一次：先看预览，再决定保存",
         "en": "Run it: preview before saving"
       },
       "paragraphs": [
         {
-          "zh": "配套目录有 agent.mjs、run.mjs 和 agent.test.mjs。可从 GitHub 下载这三个文件放在同一个目录，或克隆站点仓库后进入下列路径。示例使用 Node.js 22 或以上版本的接口；本次实际验证环境是 Node.js 25.2.1。没有第三方依赖，不需要 npm install，也不需要 API Key。",
-          "en": "Download agent.mjs, run.mjs and agent.test.mjs into one directory, or clone the site repository and enter the path below. The example uses APIs available in Node.js 22 or later and was checked with Node.js 25.2.1. It has no third-party dependencies or API keys."
+          "zh": "从 GitHub 下载 agent.mjs、session.mjs、run.mjs 和 agent.test.mjs，放在同一个目录。也可以克隆站点仓库后进入下列路径。示例使用 Node.js 22 或以上版本的接口，验证环境为 Node.js 25.2.1。没有第三方依赖，不需要 npm install，也不需要 API Key。",
+          "en": "Download agent.mjs, session.mjs, run.mjs and agent.test.mjs into one directory, or clone the site repository and enter the path below. The example uses APIs available in Node.js 22 or later and was checked with Node.js 25.2.1. It has no third-party dependencies or API keys."
         },
         {
           "zh": "预览模式会查到三条笔记，并停在 awaiting_approval；此时 drafts 应是空的。交互模式会在终端显示准确的标题和笔记编号，只有输入 yes 才确认。拒绝模式返回 USER_DENIED，最后说明没有保存。三种命令各自启动一个新会话。",

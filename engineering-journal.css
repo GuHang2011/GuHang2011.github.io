@@ -187,3 +187,25 @@ html[lang^=zh] .folio-home .intro-bio {word-break:keep-all;overflow-wrap:anywher
  .folio-home .intro-copy{width:100%}
  .folio-home #work [data-hero-panel][hidden]{display:block!important}
 }
+
+/* Paired reading notes and the hands-on approval experiment. */
+.folio-home #home-lab #demo-agent-workbench {grid-column:1/-1;align-items:center;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.folio-home #demo-agent-workbench .update-copy .work-boundary {font-size:15px;color:var(--muted);margin-block:8px 12px}
+.folio-home #notebook .book-intro {display:grid;grid-template-columns:79px minmax(0,1fr);align-items:center;gap:18px;margin-bottom:16px}
+.folio-home #notebook .book-intro .learning-entry-meta {display:flex;align-items:baseline;justify-content:start;flex-wrap:wrap;gap:4px 10px}
+.folio-home #notebook .book-intro h3 {margin-block:6px 0}
+.book-print {display:block;filter:drop-shadow(0 4px 4px #13345320)}
+@media(min-width:801px){
+ .folio-home #home-lab #demo-agent-workbench {grid-template-columns:1fr 1fr;gap:24px}
+ .folio-home #demo-agent-workbench .update-copy {padding-inline:clamp(0px,2vw,24px)}
+}
+@media(max-width:1050px) and (min-width:801px),(max-width:480px) {
+ .folio-home #notebook .book-intro {grid-template-columns:58px minmax(0,1fr);gap:12px}
+ .folio-home .book-print {width:58px;height:auto}
+ .folio-home #notebook .home-note .book-intro h3 {font-size:19px}
+}
+@media(prefers-reduced-motion:no-preference) {
+ :root:not([data-reader-motion=reduce]) .book-print {transition:transform 180ms ease}
+ :root:not([data-reader-motion=reduce]) .book-intro:focus-within .book-print,
+ :root:not([data-reader-motion=reduce]) .book-intro:hover .book-print {transform:translateY(-3px) rotate(-3deg)}
+}

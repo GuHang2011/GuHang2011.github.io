@@ -1,5 +1,13 @@
 # Learning & project reflections · 学习笔记与项目心得
 
+## 2026-12-21 · 两本书里的降雨提醒
+
+[《模型思维》与条件概率](bayes-rain-alerts.html)和[《气象大数据与人工智能》与预报检验](rain-forecast-verification.html)用同一组自拟数据解释命中率、虚警率和假阳性率。可切换达标频率、提醒规则和漏报代价，附 Python 练习。笔记集共 **56 篇中英双语笔记**，下方保留各批次历史篇数。
+
+## 2026-12-21 · Agent 的保存结果
+
+新增[Agent 显示 done，草稿存了吗？](agent-draft-receipt.html)。在[网页演示](../demos/agent-workbench/)里试着拒绝保存，再同意一次。附 Node.js 脚本，可逐项核对允许、拒绝和到期三种结果。
+
 ## 2026-12-20 · 项目链接和吸顶导航
 
 新增[跳到了项目，为什么看不到切换按钮？](sticky-project-links.html)。从[低代码表单的首页入口](../#project-low-code)出发，用几行脚本量出标签栏和导航栏的位置，再沿着两次滚动找原因。附键盘切换和浏览器后退的复查步骤。共 **53 篇中英双语笔记**。

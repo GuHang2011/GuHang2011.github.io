@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://guhang2011.github.io/</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://guhang2011.github.io/research/</loc>
@@ -22,7 +22,7 @@
   </url>
   <url>
     <loc>https://guhang2011.github.io/demos/</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://guhang2011.github.io/demos/financial-analysis/</loc>
@@ -38,7 +38,7 @@
   </url>
   <url>
     <loc>https://guhang2011.github.io/notebook/</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://guhang2011.github.io/notebook/model-selection.html</loc>
@@ -289,7 +289,7 @@
   </url>
   <url>
     <loc>https://guhang2011.github.io/projects.html</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://guhang2011.github.io/research.html</loc>
@@ -309,7 +309,7 @@
   </url>
   <url>
     <loc>https://guhang2011.github.io/notebook/agent-development-guide.html</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://guhang2011.github.io/notebook/agent-runtime-notes.html</loc>
@@ -325,7 +325,7 @@
   </url>
   <url>
     <loc>https://guhang2011.github.io/project-screenshots.html</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://guhang2011.github.io/cases/fieldlens/</loc>
@@ -334,5 +334,21 @@
   <url>
     <loc>https://guhang2011.github.io/notebook/portfolio-release-checks.html</loc>
     <lastmod>2026-11-15</lastmod>
+  </url>
+  <url>
+    <loc>https://guhang2011.github.io/demos/agent-workbench/</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://guhang2011.github.io/notebook/bayes-rain-alerts.html</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://guhang2011.github.io/notebook/rain-forecast-verification.html</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://guhang2011.github.io/notebook/agent-draft-receipt.html</loc>
+    <lastmod>2026-12-21</lastmod>
   </url>
 </urlset>

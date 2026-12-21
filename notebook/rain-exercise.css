@@ -1,0 +1,56 @@
+[data-rain-exercise] {
+  margin: 23px 0;
+  padding: clamp(14px, 3vw, 26px);
+  color:#122f50;
+  background:#f2f7fc;
+  border-top:3px solid #1b5abb;
+  font-size:16px;
+  font-variant-numeric:tabular-nums;
+  line-height:1.55;
+  break-inside:avoid;
+}
+.rain-label {display:block;margin-bottom:10px}
+.rain-options {display:flex;gap:6px;flex-wrap:wrap}
+.rain-options button {
+  flex:1 0 auto;
+  padding:6px 10px;
+  min-height:44px;
+  background:white;
+  color:#1c4a80;
+  border:1px solid #95aecb;
+  border-radius:5px;
+  cursor:pointer;
+  font:inherit;
+  font-weight:600;
+}
+.rain-options button:hover {border-color:#1657ba}
+.rain-options [aria-pressed=true] {background:#1856b4;color:white;border-color:#1856b4}
+.rain-matrix {width:100%;table-layout:fixed;border-collapse:collapse;text-align:center;background:white}
+.rain-matrix caption {padding:17px 0 8px;text-align:left;font-size:14px;color:#455e79}
+.rain-matrix :is(td,th) {border:1px solid #cfdfed;padding:9px 3px;text-align:center}
+.rain-matrix th,.rain-matrix tfoot {font-weight:600;background:#e4effb}
+.rain-matrix tbody tr:first-child td:first-of-type {background:#d0f3ec;color:#075e55;font-weight:700}
+.rain-matrix tbody tr:last-child td:first-of-type {background:#ffecd6;color:#89340a}
+.rain-chart {display:grid;gap:14px;margin-top:20px}
+.rain-bar {display:flex;gap:5px 12px;flex-wrap:wrap;justify-content:space-between}
+.rain-bar div {flex-basis:100%;background:#d7e4f3}
+.rain-bar i {display:block;height:7px;background:#1657bc}
+.rain-bar.hit i {background:#08776e}
+.rain-bar.false i {background:#bd530e}
+.rain-bar.total i {background:#344b68}
+.rain-cost:not([hidden]) {display:grid;gap:3px;margin-top:20px}
+.rain-cost input {width:100%;margin:0;height:38px;accent-color:#1856b4;cursor:pointer}
+.rain-outcome {margin-top:15px;line-height:1.75;font-size:16px}
+@media(max-width:850px){
+  .rain-in-view .back-top:not(:focus) {visibility:hidden}
+}
+@media(max-width:520px){
+  [data-rain-exercise] {font-size:14px;padding:14px 10px}
+  .rain-matrix :is(td,th){font-size:13px;padding:9px 1px}
+  .rain-options button {padding:6px 5px}
+  .rain-outcome {font-size:15px}
+}
+@media print {
+  [data-rain-exercise]{padding:10px;font-size:12px;print-color-adjust:exact}
+  .rain-options button:not([aria-pressed=true]),.rain-cost input {display:none}
+}

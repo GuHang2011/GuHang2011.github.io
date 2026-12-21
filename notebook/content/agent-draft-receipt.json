@@ -1,0 +1,172 @@
+{
+  "slug": "agent-draft-receipt",
+  "date": "2026-12-21",
+  "category": "engineering",
+  "kind": "reflection",
+  "minutes": 4,
+  "title": {
+    "zh": "Agent 显示 done，草稿存了吗？",
+    "en": "The agent says done. Did the draft get saved?"
+  },
+  "summary": {
+    "zh": "同一份草稿，允许保存、拒绝和确认过期，最后都显示 done。用一段脚本对照三次运行，看看网页该从哪里读保存结果。",
+    "en": "Approve a draft, reject it or let the request expire. Each run ends with done. A short script shows which result the page should use for its save message."
+  },
+  "basis": {
+    "zh": "网页和命令行示例使用固定脚本和三条合成笔记。文中的核对脚本在 Node.js 25.2.1 下运行。页面重跑的代码只保留与渲染时机有关的几行，未接入真实模型或数据库。",
+    "en": "The browser demo and command line example use a fixed script and three synthetic notes. The comparison script ran on Node.js 25.2.1. The restart snippet illustrates when to render. Neither example uses a live model or a database."
+  },
+  "tags": [
+    "Agent",
+    "JavaScript",
+    "callId",
+    "草稿",
+    "确认过期",
+    "工具调用",
+    "拒绝",
+    "重跑",
+    "工具回执",
+    "异步",
+    "save_draft",
+    "USER_DENIED",
+    "APPROVAL_EXPIRED",
+    "session",
+    "approval",
+    "receipt"
+  ],
+  "sections": [
+    {
+      "id": "try",
+      "title": {
+        "zh": "先拒绝一次",
+        "en": "Start by saying no"
+      },
+      "paragraphs": [
+        {
+          "zh": "打开演示，等三条笔记出现，先拒绝保存。检索结果还在，草稿数是 0。再跑一遍，这次同意保存。草稿数变成 1，两次运行的最终状态却都是 done。",
+          "en": "Open the demo and wait for the three notes. Decline the save request. The notes remain visible and the draft count stays at zero. Run it again and approve the request. Now there is one draft. Both runs end with done."
+        },
+        {
+          "zh": "我给页面写提示语时，最容易写错的就是这一行。只要看到 done 就弹出“保存成功”，刚刚点了拒绝的人反倒最担心。究竟写进去了什么？",
+          "en": "It’s tempting to trigger a “Saved” message as soon as the page receives done. Imagine seeing that message right after you clicked Decline. What actually got written?"
+        }
+      ],
+      "demo": {
+        "label": {
+          "zh": "打开 Agent 演示，试试拒绝和允许保存 →",
+          "en": "Open the agent demo and try both decisions →"
+        },
+        "url": "../demos/agent-workbench/"
+      }
+    },
+    {
+      "id": "receipt",
+      "title": {
+        "zh": "第一条成功记录是检索结果",
+        "en": "The first success came from search"
+      },
+      "paragraphs": [
+        {
+          "zh": "这段脚本先调 search_notes，再提议调用 save_draft。拒绝保存后，事件列表里仍然有一条 ok 为 true 的记录。它属于 call-1，意思是查到了笔记。保存用的是 call-2。",
+          "en": "The script calls search_notes and then proposes save_draft. After a refusal, the event log still contains a result with ok set to true. That entry belongs to call-1, the search. The save request has the ID call-2."
+        },
+        {
+          "zh": "确认前先留一份 pending。点按钮时把 pending.id 交给 decide，决定是否执行。随后用 pending.callId 找到同一次工具调用的回执。决定一提交，会话就清空了 pending，再从新快照里读这两个编号就晚了。",
+          "en": "Keep a copy of pending before the user decides. Pass pending.id to decide, then use pending.callId to find the matching tool result. The session clears pending as soon as it consumes the decision. A later snapshot no longer contains those two IDs."
+        },
+        {
+          "zh": "我还会用回执里的草稿编号去 drafts 里找一次。假如以后允许连续保存两份，第一份成功，第二份被拒绝，列表里照样有一份草稿。光看数量，分不清存的是哪一份。",
+          "en": "I also look for the draft ID from that result in drafts. Suppose a future version lets you make two requests. If you allow the first and decline the second, the list still contains one draft. Its length alone cannot settle the second request."
+        }
+      ],
+      "callout": {
+        "zh": "这里的 done 只说明脚本已经给出最后一句回复。页面上要写“已保存到本次会话”，得先对上这次调用的成功回执和对应的草稿。刷新网页或重新运行，旧会话的草稿就看不到了。",
+        "en": "Here done means the script returned its final answer. Show “Saved in this session” only after matching a successful tool result to its draft. A refresh or a new run starts with an empty draft list."
+      }
+    },
+    {
+      "id": "compare",
+      "title": {
+        "zh": "让时钟刚好走到过期那一刻",
+        "en": "Set the clock to the exact expiry time"
+      },
+      "paragraphs": [
+        {
+          "zh": "在文末链接的 notebook/examples/agent-learning 目录里，把下面这段存为 check.mjs，运行 node check.mjs。第三次运行把时间调到 expiresAt，再提交同意。这样不用等上一分钟，还能查清到期那一刻算不算超时。",
+          "en": "In notebook/examples/agent-learning, linked below, save this snippet as check.mjs and run node check.mjs. On the third run, set the clock to expiresAt before approving. That checks the exact boundary without waiting a minute."
+        }
+      ],
+      "code": {
+        "language": "Node.js · check.mjs",
+        "text": "import { AgentSession, scriptedModel } from './agent.mjs'\n\nfor (const choice of ['allow', 'deny', 'expire']) {\n  let clock = 0\n  const s = new AgentSession({\n    model: scriptedModel, now: () => clock\n  })\n  const { pending } = await s.run()\n  if (choice === 'expire') clock = pending.expiresAt\n  s.decide(pending.id, choice !== 'deny')\n\n  const { status, events, drafts } = await s.run()\n  const receipt = events.find(e =>\n    e.type === 'tool_result' && e.callId === pending.callId\n  )?.result\n  const saved = receipt?.ok === true &&\n    drafts.some(d => d.id === receipt.data.id)\n\n  console.log(choice, status, receipt?.error ??\n    (saved ? 'saved' : 'unverified'), drafts.length)\n}"
+      },
+      "bullets": [
+        {
+          "zh": "allow / done / saved / 1。回执里的编号能找到对应的内存草稿。",
+          "en": "allow / done / saved / 1. The returned ID matches a draft in memory."
+        },
+        {
+          "zh": "deny / done / USER_DENIED / 0。用户已经拒绝，页面可以保留查到的资料。",
+          "en": "deny / done / USER_DENIED / 0. The user declined. The page can keep the search results visible."
+        },
+        {
+          "zh": "expire / done / APPROVAL_EXPIRED / 0。即使点了同意，当前时间等于截止时间也会过期。",
+          "en": "expire / done / APPROVAL_EXPIRED / 0. Approval at the exact deadline is already too late."
+        }
+      ]
+    },
+    {
+      "id": "restart",
+      "title": {
+        "zh": "第二次运行也有一个 call-2",
+        "en": "The next run also has a call-2"
+      },
+      "paragraphs": [
+        {
+          "zh": "这三次都有一个 call-2。要是把所有回执放进同一张表，只按这个编号查，上一轮的保存结果就可能跑到下一轮。网页重跑时，我会让每个回调记住它开始时的会话。",
+          "en": "All three runs have a call-2. Pool their events and look up only that ID, and a save from the previous run could appear in the next one. On the page, each callback needs to remember the session it started with."
+        },
+        {
+          "zh": "下面是简化的页面代码。render 负责更新界面。新会话先画一次空列表，等 run 返回，再检查当前页面还在显示哪个会话。",
+          "en": "In this simplified example, render updates the page. Draw the empty state of the new session immediately. When run returns, check which session the page is showing before drawing again."
+        }
+      ],
+      "code": {
+        "language": "JavaScript",
+        "text": "let active\n\nasync function restart() {\n  active?.cancel()\n  const session = new AgentSession({ model: scriptedModel })\n  active = session\n  render(session.snapshot())\n  const state = await session.run()\n  if (session === active) render(state)\n}"
+      },
+      "callout": {
+        "zh": "再试一次，在等待确认时取消。此时是 cancelled，也没有这次保存的回执。重跑以后，先看草稿数有没有回到 0，再看新的确认请求。旧会话的取消提示也不该盖住它。",
+        "en": "Try cancelling while approval is pending. The state is cancelled and there is no save result for that request. On restart, check that the count returns to zero and that the new prompt stays visible even if the previous cancellation finishes late."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": {
+        "zh": "网页演示 · 草稿保存与确认",
+        "en": "Browser demo · approving a draft"
+      },
+      "url": "../demos/agent-workbench/"
+    },
+    {
+      "label": {
+        "zh": "命令行示例和自动化测试 · AgentSession",
+        "en": "Command line example and tests · AgentSession"
+      },
+      "url": "https://github.com/GuHang2011/GuHang2011.github.io/tree/main/notebook/examples/agent-learning"
+    },
+    {
+      "label": {
+        "zh": "网页演示源码",
+        "en": "Browser demo source code"
+      },
+      "url": "https://github.com/GuHang2011/GuHang2011.github.io/tree/main/demos/agent-workbench"
+    }
+  ],
+  "related": [
+    "agent-development-guide",
+    "agent-runtime-notes",
+    "async-interfaces"
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "slug": "bayes-rain-alerts",
+  "title": {
+    "zh": "命中率有 80%，收到降雨提醒就有八成把握吗？",
+    "en": "An 80% hit rate. How much can I trust a rain alert?"
+  },
+  "summary": {
+    "zh": "读《模型思维》时，我把贝叶斯公式改写成一张降雨记录表。同样是 80 次命中，为什么一次除以 100，另一次却除以 170？",
+    "en": "A reading note on 模型思维. In a rain alert exercise the same 80 hits are divided by 100 or by 170. Which question does each fraction answer?"
+  },
+  "category": "models",
+  "kind": "study",
+  "minutes": 6,
+  "date": "2026-12-21",
+  "tags": [
+    "贝叶斯",
+    "Base rate",
+    "POD",
+    "模型思维",
+    "龚才春",
+    "简化世界的人工智能模型",
+    "朴素贝叶斯",
+    "Bayes",
+    "条件概率",
+    "降雨",
+    "两本书",
+    "读书笔记"
+  ],
+  "basis": {
+    "zh": "按书中印刷页码标注选读位置。文中的降雨条件、样本数和规则均为自拟练习，未使用实况资料或业务预警标准。",
+    "en": "Page references follow the printed editions. The rain threshold, counts and policies are invented for this exercise. They do not describe real observations or operational warnings."
+  },
+  "sections": [
+    {
+      "id": "question",
+      "title": {
+        "zh": "先想清楚谁在问",
+        "en": "Who is asking?"
+      },
+      "paragraphs": [
+        {
+          "zh": "《模型思维》第 15 章讲贝叶斯公式。读到这里，我给气象看板想了两行提示语。“达标的雨里，有多少提前提醒了？”适合放在模型评估页。“刚收到一条提醒，有多大可能真的达标？”才是准备出门的人会问的。",
+          "en": "Chapter 15 of 模型思维 covers Bayes’ rule. I tried writing two captions for a weather dashboard. The person evaluating a model asks how many events it caught. A person about to go out asks how often an alert is followed by the event."
+        },
+        {
+          "zh": "先把“下雨”说具体。这里把某站下一小时累计雨量达到 10 毫米记为一次事件。取 1,000 个站点时段，实况达标 100 次，其中 80 次提前提醒。另有 900 次没达标，系统也发出了 90 次提醒。",
+          "en": "For this example an event means at least 10 mm in the next hour at one station. Out of 1,000 station-hours, 100 meet that threshold and 80 of those get an alert. Of the other 900, 90 also get an alert."
+        }
+      ],
+      "callout": {
+        "zh": "查漏报，翻出 100 次达标记录。查提醒是否可信，翻出所有 170 条提醒。两摞记录里都有那 80 次命中。",
+        "en": "To look for misses, start with the 100 events. To check alerts, start with the 170 alerts. Both sets contain the same 80 hits."
+      }
+    },
+    {
+      "id": "exercise",
+      "title": {
+        "zh": "把达标比例从 10% 调到 1%",
+        "en": "Lower the event rate from 10% to 1%"
+      },
+      "paragraphs": [
+        {
+          "zh": "假设系统在达标时提醒的比例始终为 80%，在未达标时提醒的比例始终为 10%。只改事件出现的频率，猜猜收到提醒后实际达标的比例会降到多少。",
+          "en": "Assume the system alerts on 80% of events and 10% of non-events. Change only the event frequency. How far does the fraction of alerts followed by an event fall?"
+        }
+      ],
+      "exercise": "base",
+      "callout": {
+        "zh": "基准情形是 80 ÷ (80 + 90) ≈ 47.1%。达标只占 1% 时，10 次里命中 8 次，990 次未达标里又发了 99 次提醒。收到提醒后达标的比例降到 8 ÷ 107 ≈ 7.5%。",
+        "en": "At baseline, 80 ÷ (80 + 90) ≈ 47.1%. At 1%, there are 8 hits among 10 events and 99 false alarms among 990 non-events. Only 8 ÷ 107 ≈ 7.5% of alerts precede an event."
+      }
+    },
+    {
+      "id": "posterior",
+      "title": {
+        "zh": "读公式时，沿着两条路找提醒",
+        "en": "Trace the two paths to an alert"
+      },
+      "paragraphs": [
+        {
+          "zh": "用 E 表示达标，A 表示收到提醒。先算两者同时出现的概率 P(A|E) × P(E)。再把“没达标也收到了提醒”加进去，就得到了分母 P(A)。",
+          "en": "Let E denote an event and A an alert. P(A|E) × P(E) is the probability of both. Add the alerts without an event to get the denominator P(A)."
+        },
+        {
+          "zh": "P(E) 是看到提醒前的先验概率。P(E|A) 是看到提醒后更新的概率。比较两个地区的提醒效果时，我会把当地的达标频率也放在旁边。即使系统在两类样本上的表现完全一样，最后这个比例也可能相差很远。",
+          "en": "P(E) is the prior probability. P(E|A) is the posterior after an alert. I would display the local event rate alongside any comparison of two regions. Even identical class-conditional rates can yield very different posteriors."
+        }
+      ],
+      "code": {
+        "language": "Python 3",
+        "text": "def after_alert(prior, hit=0.8, false_positive=0.1):\n    joint = prior * hit\n    alerts = joint + (1 - prior) * false_positive\n    return joint / alerts if alerts else None\n\nfor prior in (0.10, 0.01):\n    print(f\"{after_alert(prior):.1%}\")  # 47.1%, 7.5%\nassert after_alert(0.1, 0, 0) is None"
+      }
+    },
+    {
+      "id": "features",
+      "title": {
+        "zh": "朴素贝叶斯的“朴素”在哪里？",
+        "en": "Where does the naive assumption enter?"
+      },
+      "paragraphs": [
+        {
+          "zh": "刚才只用到一个信号。第 15.4 节难在多个特征一起用时，模型假定给定类别后，各特征相互独立。比如把同一个雨量同时写成毫米和厘米，知道其中一个就知道另一个。即使限定为达标样本，这两列通常仍然相关。把两个似然直接相乘，会把同一份证据算两次。",
+          "en": "So far we used one signal. Section 15.4 adds the assumption that features are independent given the class. Entering the same rainfall in millimetres and centimetres breaks this assumption. Even among events one column determines the other. Multiplying both likelihoods counts the evidence twice."
+        },
+        {
+          "zh": "另一个坑是零频次。第 347 页讲拉普拉斯平滑。假设某类里有 10 条记录，一个离散特征有 3 种取值，其中一种从未出现。每种取值加 1 后，估计值是 1/13。平滑处理的是样本稀疏，重复的特征还得单独检查。",
+          "en": "Page 347 discusses Laplace smoothing. For a three-valued categorical feature in a class of ten observations, an unseen value gets probability 1/13 after adding one to each count. Smoothing addresses sparse counts. Duplicate features still need a separate check."
+        }
+      ]
+    },
+    {
+      "id": "map",
+      "title": {
+        "zh": "用同一个气象页面复习六类问题",
+        "en": "Six questions for one weather interface"
+      },
+      "paragraphs": [
+        {
+          "zh": "第 1、2 章把模型放回要解决的问题里。我用一张气象页面做索引，括号里是回读的章节。",
+          "en": "Chapters 1 and 2 group models by problem. Here is my own index for a weather interface, with chapters to revisit."
+        }
+      ],
+      "bullets": [
+        {
+          "zh": "权重（第 3–5 章）　查历史通报时，哪些词最能区分这份通报？可以先算 TF-IDF。",
+          "en": "Weights (3–5). Which words distinguish a bulletin? Start with TF-IDF."
+        },
+        {
+          "zh": "状态（第 6–7 章）　提醒已撤销，还允许确认吗？画出合法的状态转移。",
+          "en": "States (6–7). Can a withdrawn alert be acknowledged? Draw the allowed transitions."
+        },
+        {
+          "zh": "序列（第 8–9 章）　连续观测背后可能有哪些天气状态？用隐马尔可夫模型区分观测与隐状态。",
+          "en": "Sequences (8–9). Which hidden regimes might explain a sequence of observations? Separate observations from hidden states in an HMM."
+        },
+        {
+          "zh": "表示（第 10–11 章）　要检索旧通报，如何把一段文字放进同一套向量坐标？",
+          "en": "Representation (10–11). How can old bulletins share one vector space?"
+        },
+        {
+          "zh": "相似（第 12 章）　找走势相近的雨量曲线时，峰值大小和出现时间，哪个更重要？",
+          "en": "Similarity (12). For two rain curves, should the height or timing of the peak matter more?"
+        },
+        {
+          "zh": "分类（第 13–17 章）　预测下一小时是否达标，标签和评价时段怎么定？",
+          "en": "Classification (13–17). Which label and time window define a hit next hour?"
+        }
+      ],
+      "demo": {
+        "url": "rain-forecast-verification.html#exercise",
+        "label": {
+          "zh": "接着算一遍：提高提醒门槛会少报多少次？ →",
+          "en": "Try a stricter alert rule →"
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": {
+        "zh": "龚才春著《模型思维：简化世界的人工智能模型》，电子工业出版社，2021 年。第 1、2 章，第 15 章第 339–349 页，尤其是第 341–344、347 页。ISBN 978-7-121-40898-4。",
+        "en": "Gong Caichun, 模型思维：简化世界的人工智能模型. Publishing House of Electronics Industry, 2021. Chapters 1–2 and 15, pp. 339–349, especially pp. 341–344 and 347. ISBN 978-7-121-40898-4."
+      }
+    },
+    {
+      "label": {
+        "zh": "杨元建主编《气象大数据与人工智能》，气象出版社，2025 年。第 4.4 节第 84–88 页，第 5.1、5.3 节，另参第 7.3 节与第 9.2 节。ISBN 978-7-5029-8488-5。",
+        "en": "Yang Yuanjian (ed.), 气象大数据与人工智能. China Meteorological Press, 2025. Section 4.4, pp. 84–88, sections 5.1 and 5.3, and sections 7.3 and 9.2. ISBN 978-7-5029-8488-5."
+      }
+    },
+    {
+      "url": "https://github.com/GuHang2011/GuHang2011.github.io/blob/main/notebook/rain-exercise.js",
+      "label": {
+        "zh": "交互练习的公式和代码",
+        "en": "Calculations and source code for the exercise"
+      }
+    }
+  ],
+  "related": [
+    "rain-forecast-verification",
+    "model-selection",
+    "spatiotemporal-validation"
+  ]
+}

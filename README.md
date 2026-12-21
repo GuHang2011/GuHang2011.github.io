@@ -2,15 +2,23 @@
 
 [个人主页](https://guhang2011.github.io/) · [项目与演示](https://guhang2011.github.io/projects.html) · [学习笔记](https://guhang2011.github.io/notebook/) · [简历](https://guhang2011.github.io/research/cv.html)
 
-这里整理我的前端与应用开发项目、教学案例和研究记录。先从首页的作物巡检、辅导员协作和配置化表单看起；项目目录收录 17 个项目入口，笔记集有 50 篇中英双语文章。
+这里整理我的前端与应用开发项目、教学案例和研究记录。先从首页的作物巡检、辅导员协作和配置化表单看起；项目目录收录 17 个项目入口，笔记集有 56 篇中英双语文章。
 
-This repository contains my engineering portfolio, project demonstrations and bilingual study notes. The homepage starts with crop inspection, campus collaboration and configurable forms. The directory includes 17 projects; the notebook contains 50 articles.
+This repository contains my engineering portfolio, project demonstrations and bilingual study notes. The homepage starts with crop inspection, campus collaboration and configurable forms. The directory includes 17 projects; the notebook contains 56 articles.
+
+## 两本书，一组降雨记录
+
+- [《模型思维》读书笔记](https://guhang2011.github.io/notebook/bayes-rain-alerts.html) · 把实况达标的比例从 10% 调到 1%，看看收到提醒后的达标概率。
+- [《气象大数据与人工智能》读书笔记](https://guhang2011.github.io/notebook/rain-forecast-verification.html) · 比较常规、严格和从不提醒三种规则，试算漏报和空报的代价。
+
+两道练习共用 1,000 个自拟站点时段，书目信息与选读章节见文末。
 
 ## 可以看什么
 
 | 内容 | 入口 |
 | --- | --- |
 | 工程案例、截图、源码与在线演示 | [项目目录](projects.html) |
+| Agent 草稿审批与工具回执 | [在线审批台](https://guhang2011.github.io/demos/agent-workbench/) · [实现手记](notebook/agent-draft-receipt.html) |
 | React 流式回答：停止与重试 | [交互实验](demos/ai-stream/) |
 | 字段配置、预览与导入 | [表单编辑器](demos/low-code-form/) |
 | 前端、数据处理、模型和 Agent 学习 | [笔记目录](notebook/) |
@@ -32,7 +40,7 @@ python -m http.server 8000
 
 ## 修改内容
 
-- 首页编辑 `index.html`，当前主要样式在 `portfolio.css`。项目目录为 `projects.html`。
+- 首页编辑 `index.html`，当前主要样式在 `portfolio.css` 与 `engineering-journal.css`。项目目录为 `projects.html`。
 - 中英文使用成对的 `data-zh` 和 `data-en` 属性；默认跟随浏览器语言，并记住手动选择。无 JavaScript 时显示英文内容。
 - 笔记源文件在 `notebook/content/*.json`，修改后运行 `python notebook/build.py`，提交生成的 HTML。
 - `notebook/notebook.js` 处理搜索与每批 12 篇的展开；URL 保留主题、关键词和已展开数量。无 JavaScript 时可阅读全部文章。

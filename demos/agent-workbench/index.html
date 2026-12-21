@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN" data-title-zh="Agent 草稿审批台 | 顾航" data-title-en="Agent draft review | Hang Gu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="使用三条合成笔记，比较 Agent 保存草稿时的批准、拒绝、过期与取消，按调用编号核对工具回执。">
+  <link rel="canonical" href="https://guhang2011.github.io/demos/agent-workbench/">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <title>Agent 草稿审批台 | 顾航</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="../../reader.js?v=20261220" defer></script>
+  <script src="../../academic.js?v=20261220" defer></script>
+  <script src="app.mjs" type="module"></script>
+</head>
+<body>
+  <svg class="definitions" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="retry" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1.5 7"/></symbol>
+    <symbol id="paper" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M8 12h8m-8 4h6"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="approve" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="reject" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="timer" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21ZM9 8h6m-6 4h4"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5m-13 0h13v13"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></symbol>
+    <symbol id="screen" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v3m-4 0h8"/></symbol>
+  </svg>
+  <a href="#review" class="skip" data-zh="跳至草稿审批" data-en="Skip to review">跳至草稿审批</a>
+  <header>
+    <nav class="wrap">
+      <a class="back" href="../../#demos"><svg aria-hidden="true"><use href="#arrow"/></svg><span data-zh="返回首页" data-en="Home">返回首页</span></a>
+      <a class="desktop" href="../../notebook/agent-draft-receipt.html" data-zh="开发手记" data-en="Field note">开发手记</a>
+      <a class="desktop" href="https://github.com/GuHang2011/GuHang2011.github.io/tree/main/demos/agent-workbench"><span data-zh="源码" data-en="Code">源码</span><svg aria-hidden="true"><use href="#out"/></svg></a>
+      <div class="switch" data-reader-settings role="group" aria-label="主题" data-zh-label="主题" data-en-label="Theme">
+        <button data-reader-theme="light" aria-label="浅色" data-zh-label="浅色" data-en-label="Light"><svg aria-hidden="true"><use href="#sun"/></svg></button>
+        <button data-reader-theme="system" aria-label="跟随系统" data-zh-label="跟随系统" data-en-label="System"><svg aria-hidden="true"><use href="#screen"/></svg></button>
+        <button data-reader-theme="dark" aria-label="深色" data-zh-label="深色" data-en-label="Dark"><svg aria-hidden="true"><use href="#moon"/></svg></button>
+      </div>
+      <div class="switch" role="group" aria-label="Language">
+        <button data-language="zh" lang="zh-CN">中文</button><button data-language="en" lang="en">EN</button>
+      </div>
+    </nav>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <h1 data-zh="Agent 草稿审批台" data-en="Agent draft review">Agent 草稿审批台</h1>
+      <p data-zh="先拒绝一次，再重新运行并允许保存。对比两次的工具回执和草稿数。" data-en="Decline first. Run again and approve the draft, then compare the receipts and draft counts.">先拒绝一次，再重新运行并允许保存。对比两次的工具回执和草稿数。</p>
+      <button id="restart" class="retry" disabled><svg aria-hidden="true"><use href="#retry"/></svg><span data-zh="重新运行" data-en="Run again">重新运行</span></button>
+    </div>
+    <div class="desk">
+      <section id="review" class="review" tabindex="-1" aria-labelledby="draft-title">
+        <div class="label"><svg aria-hidden="true"><use href="#paper"/></svg><span data-zh="草稿预览" data-en="Draft preview">草稿预览</span><code>save_draft</code></div>
+        <h2 id="draft-title" data-zh="Agent 入门阅读草稿" data-en="Getting started with agents">Agent 入门阅读草稿</h2>
+        <ol id="sources" aria-label="检索来源" data-zh-label="检索来源" data-en-label="Retrieved notes"></ol>
+        <div id="outcome" role="status" aria-live="polite" aria-atomic="true">
+          <div class="result-line"><strong id="message" tabindex="-1">正在检索…</strong><span><code id="terminal"></code><span data-zh="草稿数" data-en="Drafts">草稿数</span> <b id="count">0</b></span></div>
+          <p id="result"></p>
+        </div>
+        <div id="actions" hidden>
+          <button id="allow" class="primary"><svg aria-hidden="true"><use href="#approve"/></svg><span data-zh="允许保存" data-en="Approve save">允许保存</span></button>
+          <button id="deny"><svg aria-hidden="true"><use href="#reject"/></svg><span data-zh="拒绝保存" data-en="Decline">拒绝保存</span></button>
+          <button id="expire" class="link"><svg aria-hidden="true"><use href="#timer"/></svg><span data-zh="模拟过期" data-en="Simulate expiry">模拟过期</span></button>
+          <button id="cancel" class="link" data-zh="取消运行" data-en="Cancel run">取消运行</button>
+        </div>
+        <details id="payload" hidden>
+          <summary data-zh="查看原始回执" data-en="Inspect the receipt">查看原始回执</summary>
+          <pre id="receipt-json"></pre>
+        </details>
+      </section>
+      <section class="trace" aria-labelledby="trace-title">
+        <div class="trace-head"><h2 id="trace-title" data-zh="执行轨迹" data-en="Run trace">执行轨迹</h2><code id="run"></code></div>
+        <ol>
+          <li id="read"><span class="icon"><svg aria-hidden="true"><use href="#search"/></svg></span>
+            <h3 data-zh="检索笔记" data-en="Search notes">检索笔记</h3>
+            <code id="read-code"></code><p id="read-text"></p>
+          </li>
+          <li id="write"><span class="icon"><svg aria-hidden="true"><use href="#paper"/></svg></span>
+            <h3 data-zh="确认写入" data-en="Request approval">确认写入</h3>
+            <code id="write-code"></code><p id="write-text"></p>
+          </li>
+          <li id="check"><span class="icon"><svg aria-hidden="true"><use href="#receipt"/></svg></span>
+            <h3 data-zh="核对回执" data-en="Verify the save">核对回执</h3>
+            <p id="check-text"></p>
+          </li>
+        </ol>
+        <div class="state"><span data-zh="会话状态" data-en="Session status">会话状态</span><code id="status"></code></div>
+        <svg class="land" aria-hidden="true" viewBox="0 0 400 80" preserveAspectRatio="none">
+          <defs><path id="ridge" d="M-5 37Q62-9 113 16T198 42T288 21T405 6"/></defs>
+          <use href="#ridge"/><use href="#ridge" y="7"/><use href="#ridge" y="14"/><use href="#ridge" y="21"/><use href="#ridge" y="28"/><use href="#ridge" y="35"/><use href="#ridge" y="42"/><use href="#ridge" y="49"/><use href="#ridge" y="56"/><use href="#ridge" y="63"/><use href="#ridge" y="70"/>
+        </svg>
+      </section>
+    </div>
+    <p class="scope" data-zh="固定脚本检索 3 条合成笔记，不调用大模型。草稿只留在本次会话，重新运行或刷新页面即清空。" data-en="A fixed script searches three sample notes. No model requests. Restarting or refreshing clears the in-memory draft.">固定脚本检索 3 条合成笔记，不调用大模型。草稿只留在本次会话，重新运行或刷新页面即清空。</p>
+    <section id="history" hidden>
+      <h2 data-zh="最近三次运行" data-en="Last three outcomes">最近三次运行</h2>
+      <ol id="entries"></ol>
+    </section>
+    <footer>
+      <a href="../../notebook/agent-draft-receipt.html"><span data-zh="Agent 显示 done，草稿存了吗？" data-en="The agent says done. Did the draft get saved?">Agent 显示 done，草稿存了吗？</span><svg aria-hidden="true"><use href="#out"/></svg></a>
+      <a href="https://github.com/GuHang2011/GuHang2011.github.io/tree/main/demos/agent-workbench"><span data-zh="查看源码" data-en="View source">查看源码</span><svg aria-hidden="true"><use href="#out"/></svg></a>
+    </footer>
+  </main>
+  <noscript>请启用 JavaScript 运行示例。Enable JavaScript to run this demo.</noscript>
+</body>
+</html>

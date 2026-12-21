@@ -4,6 +4,7 @@ Small, newly written experiments based on themes found in local study and teachi
 
 | Experiment | Online | Code and Notes |
 | --- | --- | --- |
+| Agent draft review | [Review a draft](https://guhang2011.github.io/demos/agent-workbench/) | [Workflow and tests](agent-workbench/README.md) |
 | MeteoFormer weather workspace | [Synthetic snapshot](https://guhang2011.github.io/meteoformer-weather-system/) | [Source and setup](https://github.com/GuHang2011/meteoformer-weather-system) |
 | React typed workflow board | [Workflow board](https://guhang2011.github.io/demos/react-workflow/) | [React source and state notes](react-workflow/README.md) |
 | React streaming response lab | [Demo](https://guhang2011.github.io/demos/ai-stream/) | [Source, limits and tests](ai-stream/README.md) |
@@ -18,6 +19,10 @@ Small, newly written experiments based on themes found in local study and teachi
 | Virtual presenter | [Presenter](https://guhang2011.github.io/demos/virtual-host/) | [Controls and notes](virtual-host/README.md) |
 
 这些示例由本地财务分析、Spark 课程及模型代码阅读主题重新整理。公开文件不含原始业务数据、试题、教材页面、模型权重或未公开论文。第三方代码阅读来源在各示例说明中标注，不能将第三方基线归为个人原创成果。
+
+## 2026-12-21 · Agent 草稿审批台
+
+固定脚本检索三条合成笔记。对照确认、拒绝和模拟过期三种结果，核对会话状态、写入回执和草稿数。网页与命令行共用[会话逻辑](../notebook/examples/agent-learning/session.mjs)，[桌面和手机截图](../assets/project-previews/20261221/)摄于 12 月 21 日。
 
 ## Directory update · 16 November 2026
 

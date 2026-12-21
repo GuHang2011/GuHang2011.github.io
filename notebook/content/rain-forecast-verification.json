@@ -1,0 +1,194 @@
+{
+  "slug": "rain-forecast-verification",
+  "title": {
+    "zh": "准确率 90%，为什么所有达标的雨都漏报了？",
+    "en": "How can 90% accuracy miss every rain event?"
+  },
+  "summary": {
+    "zh": "读《气象大数据与人工智能》第 4 章。把三种提醒规则放在同一批站点时段里，逐项核对漏报、空报和准确率。",
+    "en": "Notes on chapter 4 of 气象大数据与人工智能. Compare misses, false alarms and accuracy for three rules on the same station-hours."
+  },
+  "category": "models",
+  "kind": "study",
+  "minutes": 6,
+  "date": "2026-12-21",
+  "tags": [
+    "预报检验",
+    "FAR",
+    "POD",
+    "气象大数据与人工智能",
+    "杨元建",
+    "气象",
+    "降雨",
+    "虚警率",
+    "再分析",
+    "两本书",
+    "读书笔记",
+    "weather verification",
+    "false alarms",
+    "FPR",
+    "CNN-LSTM"
+  ],
+  "basis": {
+    "zh": "按书中印刷页码标注选读位置。文中的降雨条件、样本数和规则均为自拟练习，未使用实况资料或业务预警标准。",
+    "en": "Page references follow the printed editions. The rain threshold, counts and policies are invented for this exercise. They do not describe real observations or operational warnings."
+  },
+  "sections": [
+    {
+      "id": "baseline",
+      "title": {
+        "zh": "先给预报找一个笨办法做对照",
+        "en": "Start with a deliberately simple baseline"
+      },
+      "paragraphs": [
+        {
+          "zh": "翻到《气象大数据与人工智能》第 85 页，我试着把“从不提醒”也放进评分表。假设有 1,000 个站点时段，只有 100 次在下一小时累计降雨达到 10 毫米。每次都说“不达标”，就能答对 900 次。",
+          "en": "On page 85 of 气象大数据与人工智能 I tried adding a “never alert” rule to the scorecard. Suppose 100 of 1,000 station-hours reach 10 mm in the next hour. Predicting no event every time gets 900 cases right."
+        },
+        {
+          "zh": "把这 1,000 次分成四格。实况达标的那一行是命中 H 和漏报 M。实况未达标的那一行是空报 F 和正确否定 C。先检查 H + M 是否等于 100，再算分数。",
+          "en": "Use four counts. The observed event row contains hits H and misses M. The other row contains false alarms F and correct negatives C. Check that H + M equals 100 before calculating a score."
+        }
+      ],
+      "callout": {
+        "zh": "从不提醒也有 90% 的准确率，代价是漏掉全部 100 个达标时段。",
+        "en": "Never alerting scores 90% accuracy and misses all 100 events."
+      }
+    },
+    {
+      "id": "exercise",
+      "title": {
+        "zh": "试着少发 80 条提醒",
+        "en": "What changes with 80 fewer alerts?"
+      },
+      "paragraphs": [
+        {
+          "zh": "三种规则共用同一批实况。为了单看门槛的影响，假设严格规则只保留常规规则中得分最高的 90 条提醒。达标线一直是每小时 10 毫米，改变的是系统决定发不发提醒的条件。",
+          "en": "All three rules use the same observations. Imagine the strict rule keeps only the 90 highest-scoring alerts from the regular rule. The observed event stays fixed at 10 mm in an hour. Only the decision to issue an alert changes."
+        }
+      ],
+      "exercise": "policy",
+      "callout": {
+        "zh": "常规规则发出 170 条，命中 80 次，空报 90 次。严格规则发出 90 条，命中 60 次，空报 30 次。少发的 80 条里，有 60 条是空报，另有 20 条本来能报对。",
+        "en": "The regular rule issues 170 alerts with 80 hits and 90 false alarms. The strict rule issues 90 with 60 hits and 30 false alarms. Of the 80 alerts removed, 60 were false alarms and 20 would have caught an event."
+      }
+    },
+    {
+      "id": "metrics",
+      "title": {
+        "zh": "两个“误报比例”，分母差得很远",
+        "en": "Two false alarm metrics, two denominators"
+      },
+      "paragraphs": [
+        {
+          "zh": "最容易抄错的是 FAR 和 FPR。写代码前，我会先把筛选条件写在指标名旁边。以常规规则为例，空报都是 90 次。",
+          "en": "FAR and FPR are easy to transpose. Before writing code I put the filter beside the metric name. Both calculations use the same 90 false alarms under the regular rule."
+        }
+      ],
+      "bullets": [
+        {
+          "zh": "在实况达标的时段里，命中率 POD = H/(H+M) = 80/100 = 80%。漏报率是 20%。",
+          "en": "Among observed events, POD = H/(H+M) = 80/100 = 80%. The miss rate is 20%."
+        },
+        {
+          "zh": "在已经发出的提醒里，虚警率 FAR = F/(H+F) = 90/170 ≈ 52.9%。余下的 47.1% 就是上一篇算的提醒后达标比例。",
+          "en": "Among alerts, the false alarm ratio FAR = F/(H+F) = 90/170 ≈ 52.9%. The remaining 47.1% is the posterior in the companion note."
+        },
+        {
+          "zh": "在实况未达标的时段里，假阳性率 FPR = F/(F+C) = 90/900 = 10%，等于 1 减去特异度。",
+          "en": "Among non-events, the false positive rate FPR = F/(F+C) = 90/900 = 10%, or one minus specificity."
+        },
+        {
+          "zh": "从不提醒时，H+F = 0。看板上把 FAR 显示为“—”，并写明“未发出提醒”。填成 0% 容易让人以为发出去的提醒全对了。",
+          "en": "With no alerts, H+F = 0. Show a dash for FAR and explain that no alerts were issued. A zero could suggest every alert was correct."
+        }
+      ]
+    },
+    {
+      "id": "cost",
+      "title": {
+        "zh": "漏掉一次，值几次空报？",
+        "en": "How expensive is one miss?"
+      },
+      "paragraphs": [
+        {
+          "zh": "这是我给书中指标加的一道练习。假设一次空报的代价为 1，漏报一次的代价为 r，其余两格代价为 0。常规规则的总代价是 90 + 20r，严格规则是 30 + 40r。",
+          "en": "Here is an exercise I added. Assign cost 1 to each false alarm, r to each miss and zero to correct decisions. The regular rule costs 90 + 20r and the strict rule costs 30 + 40r."
+        },
+        {
+          "zh": "当 r = 3，两种规则都花 150。把 r 调到 5，常规规则花 190，严格规则花 230。严格规则的准确率仍有 93%，在这套代价下却更贵。实际应用得先问清楚谁承担损失，再给 r 赋值。",
+          "en": "At r = 3 both cost 150. At r = 5 the regular rule costs 190 and the strict one costs 230. The strict rule still has 93% accuracy but is more expensive under these assumptions. A real choice depends on who bears the loss."
+        }
+      ],
+      "code": {
+        "language": "Python 3",
+        "text": "# hits, misses, false alarms, correct negatives\nrules = [(80, 20, 90, 810), (60, 40, 30, 870), (0, 100, 0, 900)]\nfor h, m, f, c in rules:\n    assert h + m == 100 and f + c == 900\n    far = f / (h + f) if h + f else None\n    print((h + c) / 1000, far, f + 5 * m)"
+      }
+    },
+    {
+      "id": "data",
+      "title": {
+        "zh": "换成真实气象资料，先查哪几项？",
+        "en": "What would I check with real weather data?"
+      },
+      "paragraphs": [
+        {
+          "zh": "第 4.4 节谈检验，第 5 章讲再分析和资料同化，第 9.2 节给出降水预报练习。我把这几处连起来，列了一份接到数据后要先问的问题。",
+          "en": "Section 4.4 covers verification, chapter 5 covers reanalysis and assimilation, and section 9.2 works through precipitation forecasting. Together they suggest a checklist for a new dataset."
+        }
+      ],
+      "bullets": [
+        {
+          "zh": "对齐时段。08 时起报、预报未来一小时，要与同一时区 08 至 09 时的累计量比较。记录开始或结束的时间戳要先查清，缺测不能当作零雨量。",
+          "en": "Align intervals. A one-hour forecast issued at 08:00 needs an 08:00–09:00 accumulation in the same time zone. Check the timestamp convention and keep missing values distinct from zero."
+        },
+        {
+          "zh": "核对空间范围。雨量站记录的是点，模式网格有空间尺度。固定好站点和格点的匹配规则，再按站点、季节和预报时效拆开看。",
+          "en": "Align space. A gauge measures a point and a model cell has spatial extent. Specify the matching rule and inspect scores by station, season and lead time."
+        },
+        {
+          "zh": "分清资料来源。再分析把观测和模式信息结合起来重建历史。若把它当作输入重放一次旧预报，要查当时能否拿到那个版本。做检验时也要说明参照用的是站点观测还是再分析场。",
+          "en": "Track provenance. Reanalysis combines observations and model information to reconstruct history. Check which version was available at issue time before using it as input. Name the reference used for verification."
+        },
+        {
+          "zh": "隔开同一场天气过程。第 7.3 节讲泛化误差。我的做法是按时间留出测试段，避免同一场雨的重叠窗口分散到训练和测试中。在验证段定好规则，再看测试段。",
+          "en": "Keep a storm together. For the generalization question in section 7.3, hold out a later period and keep overlapping windows from a storm together. Choose the rule on validation data before evaluating the test period."
+        }
+      ],
+      "demo": {
+        "url": "bayes-rain-alerts.html#exercise",
+        "label": {
+          "zh": "保持命中率不变，换一个达标频率再算 →",
+          "en": "Hold the hit rate fixed and vary the event rate →"
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": {
+        "zh": "杨元建主编《气象大数据与人工智能》，气象出版社，2025 年。第 4.4 节第 84–88 页，第 5.1、5.3 节，另参第 7.3 节与第 9.2 节。ISBN 978-7-5029-8488-5。",
+        "en": "Yang Yuanjian (ed.), 气象大数据与人工智能. China Meteorological Press, 2025. Section 4.4, pp. 84–88, sections 5.1 and 5.3, and sections 7.3 and 9.2. ISBN 978-7-5029-8488-5."
+      }
+    },
+    {
+      "label": {
+        "zh": "龚才春著《模型思维：简化世界的人工智能模型》，电子工业出版社，2021 年。第 1、2 章，第 15 章第 339–349 页，尤其是第 341–344、347 页。ISBN 978-7-121-40898-4。",
+        "en": "Gong Caichun, 模型思维：简化世界的人工智能模型. Publishing House of Electronics Industry, 2021. Chapters 1–2 and 15, pp. 339–349, especially pp. 341–344 and 347. ISBN 978-7-121-40898-4."
+      }
+    },
+    {
+      "url": "https://github.com/GuHang2011/GuHang2011.github.io/blob/main/notebook/rain-exercise.js",
+      "label": {
+        "zh": "交互练习的公式和代码",
+        "en": "Calculations and source code for the exercise"
+      }
+    }
+  ],
+  "related": [
+    "bayes-rain-alerts",
+    "spatiotemporal-validation",
+    "weather-dashboard-contracts",
+    "tft-information-boundary"
+  ]
+}
