@@ -12,6 +12,7 @@
   const projectExpansion = document.querySelector("[data-project-expansion]");
   const expandProjects = document.querySelector("[data-project-expand]");
   let projectsExpanded = false;
+  let editingProjects = false;
   let languageInitialized = false;
   let languageMotionTimer;
   // Keep both languages searchable when the visible language changes.
@@ -22,6 +23,7 @@
 
   function readProjectView() {
     if (!projectSearch) return;
+    editingProjects = false;
     const params = new URL(location.href).searchParams;
     const requested = params.get("project");
     const choices = [...document.querySelectorAll('[data-filter-group="projects"] [data-filter]')];
@@ -47,7 +49,7 @@
       if (target?.closest('[data-collection="projects"] [data-category]')?.hidden) url.hash = "";
     } catch { /* Leave malformed fragments alone. */ }
     if (url.href === location.href) return;
-    try { history[mode](history.state, "", url); } catch { /* Filtering works without history access. */ }
+    try { history[mode](history.state, "", url); return true; } catch { return false; }
   }
   readProjectView();
   const projectFilterHelp = document.getElementById("project-filter-help");
@@ -153,14 +155,21 @@
       });
     });
   });
-  projectSearch?.addEventListener("input", () => { updateCounts(); writeProjectView(); });
+  function editProjects(event) {
+    updateCounts();
+    if (event.isComposing) return;
+    if (writeProjectView(editingProjects ? "replaceState" : "pushState")) editingProjects = true;
+  }
+  projectSearch?.addEventListener("input", editProjects);
+  projectSearch?.addEventListener("compositionend", editProjects);
+  projectSearch?.addEventListener("blur", () => { editingProjects = false; });
   clearSearch?.addEventListener("click", () => {
     projectSearch.value = "";
     updateCounts();
-    writeProjectView();
+    writeProjectView("pushState");
     projectSearch.focus();
   });
-  function resetProjects() {
+  function resetProjects(mode = "replaceState") {
     projectsExpanded = true;
     filterState.projects = "all";
     if (projectSearch) projectSearch.value = "";
@@ -168,10 +177,10 @@
       button.setAttribute("aria-pressed", String(button.dataset.filter === "all"));
     });
     updateCounts();
-    writeProjectView();
+    writeProjectView(mode);
   }
   document.querySelector("[data-reset-projects]")?.addEventListener("click", () => {
-    resetProjects();
+    resetProjects("pushState");
     projectSearch?.focus();
   });
   expandProjects?.addEventListener("click", () => {

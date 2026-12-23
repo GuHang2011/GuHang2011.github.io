@@ -13,6 +13,8 @@
 
 展开「查看原始回执」，核对 `call-2`。第一条成功回执 `call-1` 来自检索。保存时还要用返回的草稿编号匹配本会话的草稿。重新运行会切换会话并清空草稿，页面只保留最近三次操作的结果摘要。刷新后摘要也会清空。
 
+在等待确认时直接点「重新运行」，上一轮会记为「重跑时取消」，没有保存回执。试着切换中英文，再查看最近三次运行结果，记录的轮次、状态和草稿数保持不变。
+
 演示使用固定脚本和手动时钟，不请求大模型，不写入磁盘。阅读时无需倒计时，点「模拟过期」会让时钟到达截止点，再提交确认。
 
 ## 本地检查
@@ -26,3 +28,5 @@
 [Try the demo](https://guhang2011.github.io/demos/agent-workbench/). Decline, restart and approve. Both runs end with `done`. Inspect the receipt for `call-2` and compare the draft counts. The first successful call only retrieved the notes.
 
 The fixed script runs in memory with three synthetic notes. Simulating expiry advances the clock to the exact deadline. Cancelling leaves no save receipt. Restarting clears the draft, and refreshing also clears the comparison history. No model or external service processes the draft.
+
+Restarting while a decision is pending marks that run as “Cancelled on restart.” The latest three outcomes keep their run numbers, status and draft counts when the language changes.

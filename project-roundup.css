@@ -54,6 +54,7 @@
   min-height: 44px;
 }
 .folio .roundup-grid a { display: block; width: fit-content; text-decoration: underline; }
+.folio .roundup-grid .roundup-feature figure > a { width: 100%; }
 .folio .roundup-grid summary { cursor: pointer; }
 .folio .roundup-grid details > p { padding-bottom: 8px; }
 @media (max-width: 760px) {

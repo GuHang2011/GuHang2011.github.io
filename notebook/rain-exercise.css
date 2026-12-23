@@ -40,7 +40,17 @@
 .rain-bar.total i {background:#344b68}
 .rain-cost:not([hidden]) {display:grid;gap:3px;margin-top:20px}
 .rain-cost input {width:100%;margin:0;height:38px;accent-color:#1856b4;cursor:pointer}
+.rain-comparison {display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:8px 0 0;text-align:center}
+.rain-comparison div {padding:6px 0;background:white;border-top:2px solid #aec6e2}
+.rain-comparison .rain-best {color:#075e55;background:#d0f3ec;border-color:#08776e}
+.rain-comparison dd {font-weight:700;margin:0}
 .rain-outcome {margin-top:15px;line-height:1.75;font-size:16px}
+.rain-share {display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px;font-size:14px}
+.rain-share button {background:white;color:#15498f;min-height:44px;padding:8px 12px;border:1px solid #95aecb;border-radius:5px}
+.rain-share button:hover {border-color:#1657ba}
+.rain-share span {color:#075e55}
+.rain-share span:empty {display:none}
+.rain-share input {width:100%;min-width:0;background:white;border:1px solid #95aecb;color:#122f50;font:inherit;font-size:16px;padding:8px}
 @media(max-width:850px){
   .rain-in-view .back-top:not(:focus) {visibility:hidden}
 }
@@ -50,7 +60,44 @@
   .rain-options button {padding:6px 5px}
   .rain-outcome {font-size:15px}
 }
+@media screen {
+  html[data-reader-theme=dark] [data-rain-exercise] {
+    color-scheme:dark;
+    color:#eaf2ff;
+    background:#142644;
+    border-color:#8ec4ff;
+  }
+  html[data-reader-theme=dark] :is(.rain-options button,.rain-share button,.rain-share input) {
+    color:#cce4ff;
+    background:#0e192e;
+    border-color:#708cad;
+  }
+  html[data-reader-theme=dark] :is(.rain-options,.rain-share) button:hover {border-color:#8ec4ff}
+  html[data-reader-theme=dark] .rain-options [aria-pressed=true] {
+    background:#8ec4ff;color:#0e192e;border-color:#8ec4ff;
+  }
+  html[data-reader-theme=dark] [data-rain-exercise] :focus-visible {outline:2px solid #ffcc84;outline-offset:2px}
+  html[data-reader-theme=dark] .rain-matrix,
+  html[data-reader-theme=dark] .rain-comparison div {background:#0e192e}
+  html[data-reader-theme=dark] .rain-matrix caption {color:#b6c9e1}
+  html[data-reader-theme=dark] .rain-matrix :is(td,th) {border-color:#405979}
+  html[data-reader-theme=dark] .rain-matrix :is(th,tfoot) {background:#1d3558}
+  html[data-reader-theme=dark] .rain-matrix tbody tr:first-child td:first-of-type,
+  html[data-reader-theme=dark] .rain-comparison .rain-best {background:#103f43;color:#8af2d9}
+  html[data-reader-theme=dark] .rain-matrix tbody tr:last-child td:first-of-type {background:#4b3022;color:#ffd0a2}
+  html[data-reader-theme=dark] .rain-bar div {background:#334966}
+  html[data-reader-theme=dark] .rain-bar i {background:#8ec4ff}
+  html[data-reader-theme=dark] .rain-bar.hit i {background:#6fe3c8}
+  html[data-reader-theme=dark] .rain-bar.false i {background:#ffb57d}
+  html[data-reader-theme=dark] .rain-bar.total i {background:#cbdcf1}
+  html[data-reader-theme=dark] .rain-cost input {accent-color:#8ec4ff}
+  html[data-reader-theme=dark] .rain-comparison div {border-color:#708cad}
+  html[data-reader-theme=dark] .rain-comparison .rain-best {border-color:#6fe3c8}
+  html[data-reader-theme=dark] .rain-share span {color:#8af2d9}
+}
 @media print {
-  [data-rain-exercise]{padding:10px;font-size:12px;print-color-adjust:exact}
-  .rain-options button:not([aria-pressed=true]),.rain-cost input {display:none}
+  [data-rain-exercise]{background:white;color:#122f50;color-scheme:light;padding:10px;font-size:12px;print-color-adjust:exact}
+  .rain-options button:not([aria-pressed=true]),.rain-cost input,.rain-share {display:none}
+  .rain-chart {gap:7px}
+  .rain-outcome {font-size:12px}
 }

@@ -64,13 +64,25 @@ function labels() {
   };
 }
 
+function recordRun(run, restarted = false) {
+  const { event } = inspect(run);
+  history.unshift({
+    number: run.number,
+    outcome: event?.result.error ?? event?.result.data?.id,
+    count: run.state.drafts.length,
+    status: run.state.status,
+    restarted,
+  });
+  history.splice(3);
+}
+
 function renderHistory() {
   $('entries').replaceChildren();
   $('history').hidden = !history.length;
-  for (const { number, outcome, count, status } of history) {
+  for (const { number, outcome, count, status, restarted } of history) {
     const row = child($('entries'), 'li');
     child(row, 'code', formatRun(number));
-    child(row, 'strong', outcome);
+    child(row, 'strong', restarted ? t('重跑时取消', 'Cancelled on restart') : outcome ?? t('无回执', 'No receipt'));
     child(row, 'code', status);
     child(row, 'span', t('草稿数 ', 'Drafts ') + count);
   }
@@ -108,7 +120,11 @@ function render() {
 }
 
 async function restart(moveFocus) {
-  active?.session.cancel();
+  if (active) {
+    const pending = active.state.status === 'awaiting_approval';
+    active.state = active.session.cancel();
+    if (pending) recordRun(active, true);
+  }
   // Only the expiry exercise advances this teaching clock, so readers can
   // review the source notes at their own pace without a wall-clock deadline.
   const clock = { now: 0 };
@@ -141,14 +157,7 @@ async function decide(action) {
     if (run !== active) return;
     run.state = state;
   }
-  const { event } = inspect(run);
-  history.unshift({
-    number: run.number,
-    outcome: event?.result.error ?? event?.result.data?.id ?? '—',
-    count: run.state.drafts.length,
-    status: run.state.status,
-  });
-  history.splice(3);
+  recordRun(run);
   render();
   $('message').focus({ preventScroll: true });
   $('outcome').scrollIntoView({ block: 'nearest' });

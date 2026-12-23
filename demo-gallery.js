@@ -22,13 +22,14 @@
     return cards.includes(card) ? card : null;
   }
 
-  function writeView() {
+  function writeView(mode = 'pushState') {
     const url = new URL(location.href);
     if (selected === 'featured') url.searchParams.delete('demo'); else url.searchParams.set('demo', selected);
     // A newly selected category supersedes an anchor to a card it hides.
-    if (linkedCard(url.hash)?.hidden) url.hash = '';
+    const card = linkedCard(url.hash);
+    if (!card || card.hidden) url.hash = section.id;
     if (url.href === location.href) return;
-    try { history.pushState(history.state, '', url); } catch { /* Local filtering remains available. */ }
+    try { history[mode](history.state, '', url); } catch { /* Local filtering remains available. */ }
   }
 
   function update(animate = false) {
@@ -58,6 +59,8 @@
       selected = card.dataset.demoGroup;
       update();
     }
+    // Wait for the native navigation before normalizing a newly clicked anchor.
+    if (hash === location.hash) writeView('replaceState');
     if (scroll) requestAnimationFrame(() => document.getElementById(decodeURIComponent(hash.slice(1))).scrollIntoView({block:'start',behavior:'instant'}));
   }
 
@@ -78,6 +81,11 @@
   readView();
   update();
   section.querySelector('[data-demo-toolbar]').hidden = false;
+  const incoming = new URL(location.href).searchParams.get('demo');
+  if (!location.hash && incoming === selected) {
+    writeView('replaceState');
+    requestAnimationFrame(() => section.scrollIntoView({block:'start',behavior:'instant'}));
+  }
   revealHash();
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {

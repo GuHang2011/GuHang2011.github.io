@@ -6,9 +6,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 DATE = "2026-12-21"
 VERSION = "20261115-update"
-NAVIGATION_VERSION = "20261119-media"
-NOTEBOOK_SCRIPT_VERSION = "20261118-interactions"
-NOTEBOOK_STYLE_VERSION = "20261120-navigation"
+NAVIGATION_VERSION = "reader-v3"
+NOTEBOOK_SCRIPT_VERSION = "reader-v3"
+NOTEBOOK_STYLE_VERSION = "reader-v3"
 ORDER = ['bayes-rain-alerts', 'rain-forecast-verification', 'agent-draft-receipt', 'sticky-project-links', 'field-id-collision', 'duplicate-review-scope', 'portfolio-release-checks', 'mobile-workspace-reading', 'list-selection-scope', 'agent-development-guide', 'agent-runtime-notes', 'portfolio-rework', 'streaming-ui-decisions', 'ai-frontend-reflection', 'energy-weather-reading', 'energy-forecast-baselines', 'weather-dashboard-contracts', 'inventory-scope-review', 'work-center-boundaries', 'notification-read-state', 'backup-restore-review', 'low-code-state-layers', 'low-code-rules', 'low-code-release', 'ai-code-race-review', 'workflow-recovery-review', 'schema-import-review', 'directory-rename-release', 'mobile-response-contracts', 'photo-queue-ownership', 'release-artifact-integrity', 'cross-platform-boundaries', 'request-scope-lifecycle', 'weather-fallback', 'upload-readiness', 'low-code-contracts', 'progressive-demo-loading', 'tft-information-boundary', 'gnn-risk-graphs', 'spatiotemporal-validation', 'research-demo-handoff', "multimodal-gates", "label-budget-ledger", "model-version-rollback", "rag-evaluation", "async-interfaces", "sql-windows", "model-selection", "order-idempotency", "accessible-interactions", "data-quality", "prompt-contracts", "permission-boundaries", "digital-human", "text-to-image", "generative-workflow"]
 CATEGORIES = {
     "all": {"en": "All topics", "zh": "全部主题"},
@@ -35,8 +35,8 @@ def pair(en, zh, tag="span", attrs=""):
 def frame(title, description, path, body):
     extra_style = '<link rel="stylesheet" href="practice.css?v=20261108">' if path in ['portfolio-rework.html', 'streaming-ui-decisions.html'] else ''
     if 'data-rain-exercise=' in body:
-        extra_style += '<link rel="stylesheet" href="rain-exercise.css"><script defer src="rain-exercise.js"></script>'
-    script_version = NOTEBOOK_SCRIPT_VERSION if path else "20261127-directory"
+        extra_style += '<link rel="stylesheet" href="rain-exercise.css?v=reader-v3"><script defer src="rain-exercise.js?v=reader-v3"></script>'
+    script_version = NOTEBOOK_SCRIPT_VERSION
     return f'''<!doctype html>
 <html lang="en" data-title-en="{esc(title['en'])} | Hang Gu" data-title-zh="{esc(title['zh'])} | 顾航">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

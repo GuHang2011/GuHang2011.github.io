@@ -9,13 +9,19 @@
     const current = new URL(location.href);
     let id = '';
     try { id = decodeURIComponent(current.hash.slice(1)); } catch { return; }
-    if (['project','project-q','projects'].some(key => current.searchParams.has(key))) {
+    const demo = ['featured','creative','engineering','data'].includes(current.searchParams.get('demo'));
+    const filters = ['project','project-q','projects'];
+    if (demo || filters.some(key => current.searchParams.has(key))) {
       const target = new URL('projects.html', current);
-      for (const key of ['project','project-q','projects']) {
+      for (const key of filters) {
         if (current.searchParams.has(key)) target.searchParams.set(key,current.searchParams.get(key));
       }
-      const sharedProject = document.getElementById(id)?.matches('[data-project-key]');
-      target.hash = id && (sharedProject || routes[id]?.startsWith('projects.html#')) ? '#' + id : '#work';
+      if (demo) target.searchParams.set('demo', current.searchParams.get('demo'));
+      // Some legacy headings were renamed, and some panels exist on both pages.
+      const shared = document.getElementById(id)?.matches('[data-project-key], #demo-agent-workbench, #demo-meteoformer');
+      const route = Object.hasOwn(routes, id) ? routes[id] : '';
+      if (route.startsWith('projects.html#')) target.hash = new URL(route, current).hash;
+      else target.hash = shared ? id : demo ? 'demos' : 'work';
       location.replace(target); return;
     }
     if (current.searchParams.has('notes') || current.searchParams.has('notes-q')) {
@@ -24,7 +30,7 @@
       if (current.searchParams.has('notes-q')) target.searchParams.set('q',current.searchParams.get('notes-q'));
       location.replace(target); return;
     }
-    if (!id || document.getElementById(id) || !routes[id]) return;
+    if (!id || document.getElementById(id) || !Object.hasOwn(routes, id)) return;
     const target = new URL(routes[id],current);
     if (target.origin === current.origin) location.replace(target);
   }
@@ -72,7 +78,7 @@
     try { id = decodeURIComponent(location.hash.slice(1)); } catch { /* Use the default preview. */ }
     const panel = document.getElementById(id)?.closest('[data-hero-panel]');
     const linked = tabs.find(tab => tab.id === id || tab.getAttribute('aria-controls') === panel?.id);
-    if (!linked && !initial) return;
+    if (!linked && !initial && id !== 'work' && id !== '') return;
     select(linked || tabs[0]);
     // academic.js handles the anchor and focus once the panel has been selected.
   }
@@ -91,5 +97,6 @@
   });
   list.hidden = false;
   restorePreview(true);
+  addEventListener('popstate', () => restorePreview());
   addEventListener('hashchange', () => restorePreview());
 })();

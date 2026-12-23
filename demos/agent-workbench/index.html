@@ -8,10 +8,10 @@
   <link rel="canonical" href="https://guhang2011.github.io/demos/agent-workbench/">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
   <title>Agent 草稿审批台 | 顾航</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=review-2">
   <script src="../../reader.js?v=20261220" defer></script>
   <script src="../../academic.js?v=20261220" defer></script>
-  <script src="app.mjs" type="module"></script>
+  <script src="app.mjs?v=review-2" type="module"></script>
 </head>
 <body>
   <svg class="definitions" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -31,7 +31,7 @@
   <a href="#review" class="skip" data-zh="跳至草稿审批" data-en="Skip to review">跳至草稿审批</a>
   <header>
     <nav class="wrap">
-      <a class="back" href="../../#demos"><svg aria-hidden="true"><use href="#arrow"/></svg><span data-zh="返回首页" data-en="Home">返回首页</span></a>
+      <a class="back" href="../../#demo-agent-workbench"><svg aria-hidden="true"><use href="#arrow"/></svg><span data-zh="返回首页" data-en="Home">返回首页</span></a>
       <a class="desktop" href="../../notebook/agent-draft-receipt.html" data-zh="开发手记" data-en="Field note">开发手记</a>
       <a class="desktop" href="https://github.com/GuHang2011/GuHang2011.github.io/tree/main/demos/agent-workbench"><span data-zh="源码" data-en="Code">源码</span><svg aria-hidden="true"><use href="#out"/></svg></a>
       <div class="switch" data-reader-settings role="group" aria-label="主题" data-zh-label="主题" data-en-label="Theme">
@@ -39,7 +39,7 @@
         <button data-reader-theme="system" aria-label="跟随系统" data-zh-label="跟随系统" data-en-label="System"><svg aria-hidden="true"><use href="#screen"/></svg></button>
         <button data-reader-theme="dark" aria-label="深色" data-zh-label="深色" data-en-label="Dark"><svg aria-hidden="true"><use href="#moon"/></svg></button>
       </div>
-      <div class="switch" role="group" aria-label="Language">
+      <div class="switch" role="group" aria-label="语言" data-zh-label="语言" data-en-label="Language">
         <button data-language="zh" lang="zh-CN">中文</button><button data-language="en" lang="en">EN</button>
       </div>
     </nav>
@@ -95,11 +95,12 @@
     </div>
     <p class="scope" data-zh="固定脚本检索 3 条合成笔记，不调用大模型。草稿只留在本次会话，重新运行或刷新页面即清空。" data-en="A fixed script searches three sample notes. No model requests. Restarting or refreshing clears the in-memory draft.">固定脚本检索 3 条合成笔记，不调用大模型。草稿只留在本次会话，重新运行或刷新页面即清空。</p>
     <section id="history" hidden>
-      <h2 data-zh="最近三次运行" data-en="Last three outcomes">最近三次运行</h2>
+      <h2 data-zh="最近三次运行结果" data-en="Last three outcomes">最近三次运行结果</h2>
       <ol id="entries"></ol>
     </section>
     <footer>
       <a href="../../notebook/agent-draft-receipt.html"><span data-zh="Agent 显示 done，草稿存了吗？" data-en="The agent says done. Did the draft get saved?">Agent 显示 done，草稿存了吗？</span><svg aria-hidden="true"><use href="#out"/></svg></a>
+      <a href="../../projects.html#demos"><span data-zh="演示目录" data-en="Demo directory">演示目录</span><svg aria-hidden="true"><use href="#out"/></svg></a>
       <a href="https://github.com/GuHang2011/GuHang2011.github.io/tree/main/demos/agent-workbench"><span data-zh="查看源码" data-en="View source">查看源码</span><svg aria-hidden="true"><use href="#out"/></svg></a>
     </footer>
   </main>

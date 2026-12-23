@@ -59,10 +59,35 @@
     rotation.dataset.zh = blocked ? "已减少动态" : userPaused ? "开启自动播放" : "暂停自动播放";
     rotation.textContent = rotation.dataset[document.documentElement.lang.startsWith("zh") ? "zh" : "en"];
     announce();
-    if (running) timer = setInterval(() => select(index + 1), 6800);
+    if (running) timer = setInterval(() => {
+      select(index + 1);
+      // Autoplay may refresh a shared slide, but must not hijack other anchors.
+      if (linkedSlide() >= 0) writeSlide("replaceState");
+    }, 6800);
   }
 
-  function navigate(value) { userPaused = true; sync(); select(value); }
+  function linkedSlide() {
+    let target;
+    try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); }
+    catch { return -1; }
+    const dot = dots.indexOf(target);
+    return dot >= 0 ? dot : slides.indexOf(target?.closest("[data-highlight-slide]"));
+  }
+
+  function writeSlide(method) {
+    if (linkedSlide() === index) return;
+    const url = new URL(location.href);
+    url.hash = slides[index].id;
+    // History methods keep the reader in place during manual navigation.
+    try { history[method](history.state, "", url); } catch { /* The carousel still works. */ }
+  }
+
+  function navigate(value) {
+    userPaused = true;
+    select(value);
+    sync();
+    writeSlide("pushState");
+  }
   carousel.querySelector("[data-highlight-prev]").addEventListener("click", () => navigate(index - 1));
   carousel.querySelector("[data-highlight-next]").addEventListener("click", () => navigate(index + 1));
   rotation.addEventListener("click", () => { userPaused = !userPaused; sync(); });
@@ -71,7 +96,7 @@
     dot.addEventListener("keydown", event => {
       const target = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: slides.length - 1 }[event.key];
       if (target === undefined) return;
-      event.preventDefault(); navigate(target); dots[index].focus();
+      event.preventDefault(); navigate(target); dots[index].focus({ preventScroll: true });
     });
   });
   carousel.addEventListener("keydown", event => {
@@ -105,13 +130,25 @@
   carousel.querySelectorAll("[data-highlight-controls]").forEach(control => { control.hidden = false; });
   select(0); sync();
   function revealLinkedSlide() {
-    const linked = slides.findIndex(slide => "#" + slide.id === location.hash);
+    const linked = linkedSlide();
     if (linked < 0) return;
-    navigate(linked);
+    userPaused = true;
+    select(linked);
+    sync();
     const disclosure = carousel.closest("details");
     if (disclosure) disclosure.open = true;
-    requestAnimationFrame(() => carousel.scrollIntoView({block:"start",behavior:"instant"}));
+    requestAnimationFrame(() => {
+      if (linkedSlide() === linked) carousel.scrollIntoView({block:"start",behavior:"instant"});
+    });
   }
+  window.addEventListener("popstate", () => {
+    // The unanchored directory and the section link start with the first slide.
+    if (!location.hash || location.hash === "#highlights" || location.hash === "#highlights-title") {
+      userPaused = true;
+      select(0);
+      sync();
+    }
+  });
   window.addEventListener("hashchange", revealLinkedSlide);
   revealLinkedSlide();
 })();

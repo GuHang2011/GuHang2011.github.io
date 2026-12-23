@@ -20,7 +20,7 @@
   ].join(" "))]));
   const categories = new Set(buttons.map(button => button.dataset.shotCategory));
   let category = "all";
-  let timer;
+  let editingSearch = false;
   let anchorRevealed = false;
   const chinese = () => document.documentElement.lang.startsWith("zh");
 
@@ -55,12 +55,13 @@
     if (category !== "all") url.searchParams.set("category", category); else url.searchParams.delete("category");
     // An explicitly changed filter supersedes a previously opened project anchor.
     if (hashCard()?.hidden) url.hash = "";
-    if (url.href === location.href) return;
-    try { history[method](history.state, "", url); } catch { /* Filtering still works when URL writes are unavailable. */ }
+    if (url.href === location.href) return false;
+    try { history[method](history.state, "", url); return true; }
+    catch { return false; }
   }
 
   function readURL() {
-    clearTimeout(timer);
+    editingSearch = false;
     const params = new URL(location.href).searchParams;
     search.value = params.get("q") || "";
     category = categories.has(params.get("category")) ? params.get("category") : "all";
@@ -80,30 +81,28 @@
     render();
   }
 
-  search.addEventListener("input", event => {
-    clearTimeout(timer);
+  function editSearch(event) {
     change();
-    if (!event.isComposing) timer = setTimeout(() => writeURL(), 350);
-  });
-  search.addEventListener("compositionend", () => {
-    clearTimeout(timer);
-    change();
-    timer = setTimeout(() => writeURL(), 350);
-  });
+    // Commit the first edit immediately, then refine the same history entry.
+    if (!event.isComposing && writeURL(editingSearch ? "replaceState" : "pushState")) editingSearch = true;
+  }
+  search.addEventListener("input", editSearch);
+  search.addEventListener("compositionend", editSearch);
+  search.addEventListener("blur", () => { editingSearch = false; });
   tools.addEventListener("submit", event => {
     event.preventDefault();
-    clearTimeout(timer);
+    editingSearch = false;
     change();
     writeURL();
   });
   buttons.forEach(button => button.addEventListener("click", () => {
-    clearTimeout(timer);
+    editingSearch = false;
     category = button.dataset.shotCategory;
     change();
     writeURL();
   }));
   document.querySelectorAll("[data-shot-reset]").forEach(button => button.addEventListener("click", () => {
-    clearTimeout(timer);
+    editingSearch = false;
     search.value = "";
     category = "all";
     change();

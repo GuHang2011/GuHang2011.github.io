@@ -173,7 +173,9 @@
 @media (prefers-reduced-motion: reduce) { .notebook-routes a { transition: none; } }
 @media print {
   .notebook-pagination { display:none!important; }
-  .notebook-page .journal-row[hidden] { display:block!important; }
+  .notebook-page .journal-row[hidden]:not([data-excluded]) { display:block!important; }
+  .notebook-page .journal-row[data-excluded] { display:none!important; }
+  .notebook-routes, .notebook-margin, .notebook-empty button {display:none!important}
   .article-sidebar, .article-top, .notebook-tools, .code-heading button, .article-related, .copy-status { display: none !important; }
   .article-layout, .notebook-intro { display: block; }
   .article-prose, .wrap { max-width: none; width: 100%; }
@@ -183,3 +185,67 @@
   .article-section h2 { break-after: avoid; }
   .journal-row { break-inside: avoid; }
 }
+
+/* The header stays on one line even on small phones. */
+.note-theme {
+  border:1px solid var(--line);
+  border-radius:5px;
+  background:var(--surface);
+  color:var(--ink);
+  font:inherit;
+  font-size:14px;
+  padding:0 6px;
+  min-height:44px;
+  cursor:pointer;
+}
+.notebook-page .language-controls button:focus-visible {outline-offset:-3px}
+.notebook-page .brand {align-items:center}
+.notebook-page .brand .brand-en {font:inherit;color:inherit}
+.notebook-page .brand .brand-zh::before {content:"/ "}
+.notebook-page .article-top {gap:12px;flex-wrap:wrap}
+.notebook-page .article-top a {min-height:44px}
+.notebook-page .notebook-search button, .notebook-page .article-top button,
+.notebook-page .notebook-empty button, .notebook-page .menu-toggle, .notebook-page .back-top {background:var(--paper)}
+.notebook-page .notebook-search input::placeholder {color:var(--muted)}
+.notebook-page .notebook-search input:focus-visible {border-color:var(--accent)}
+.notebook-page .journal-row {position:relative}
+.notebook-page .journal-body h2 a::after {content:"";position:absolute;inset:0}
+.notebook-page .journal-row:hover h2 a {color:var(--accent);text-decoration:underline}
+.notebook-page .journal-body p,.notebook-page .journal-tags {position:relative}
+.notebook-page .journal-row:focus-within {background:var(--surface)}
+.notebook-page .journal-body {min-width:0;overflow-wrap:anywhere}
+.notebook-page .notebook-margin a {display:flex;align-items:center;min-height:44px}
+.notebook-page .notebook-filters button {min-height:44px}
+@media screen {
+  html[data-reader-theme=dark] {color-scheme:dark;background:#0e192e}
+  [data-reader-theme=dark] .notebook-page {
+    --paper:#0e192e;--ink:#eaf2ff;--muted:#b6c9e1;--subtle:#b6c9e1;
+    --accent:#8ec4ff;--surface:#142644;--line:#334966;--accent-soft:#1d3558;
+    --accent-hover:#cce6ff;--teal:#76e0d1;
+  }
+  [data-reader-theme=dark] .notebook-page .icon-button img {filter:brightness(0) invert(1)}
+  [data-reader-theme=dark] .notebook-page .copy-status {color:var(--paper)}
+}
+@media(max-width:850px) {
+  .notebook-page .nav-links {background:var(--paper)}
+  .notebook-page .notebook-routes {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .notebook-page .notebook-routes a {padding:12px 14px}
+  .notebook-page .notebook-routes a:nth-child(2) {border-top:0}
+  .notebook-page .notebook-routes a:nth-child(even) {border-left:1px solid var(--line)}
+}
+@media(max-width:480px) {
+  .notebook-page .header-inner {gap:4px}
+  .notebook-page .header-controls {gap:4px}
+  .notebook-page .brand {font-size:19px}
+  .notebook-page:lang(en) .brand .brand-zh,.notebook-page:lang(zh) .brand .brand-en,
+  .notebook-page .brand .brand-zh::before {display:none}
+  .notebook-page .brand .brand-zh {color:var(--ink);font-size:20px;font-weight:650}
+  .notebook-page .note-theme {padding-inline:2px}
+}
+@media(max-width:355px) {
+  .notebook-page .wrap.header-inner {width:calc(100% - 22px)}
+  .notebook-page .brand {font-size:17px}
+  .notebook-page .language-controls button {min-width:36px;padding-inline:4px}
+}
+:root[data-reader-motion=reduce] {scroll-behavior:auto}
+:root[data-reader-motion=reduce] .notebook-page * {transition:none!important;animation:none!important}
