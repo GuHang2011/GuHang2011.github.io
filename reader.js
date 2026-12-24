@@ -16,9 +16,9 @@
   }
 
   const systemPalette = window.matchMedia?.("(prefers-color-scheme: dark)");
-  const availableThemes = document.querySelector('button[data-reader-theme="system"]')
-    ? ["light", "dark", "system"] : ["light", "dark"];
-  let theme = readPreference(keys.theme, availableThemes, availableThemes.includes("system") ? "system" : "light");
+  const picker = document.querySelector("select[data-directory-theme]");
+  const availableThemes = ["light", "dark", "system"];
+  let theme = readPreference(keys.theme, availableThemes, "system");
   let motion = readPreference(keys.motion, ["full", "reduce"], "full");
   const systemMotion = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
   let themeMotionTimer;
@@ -32,9 +32,8 @@
   function applyTheme() {
     const palette = theme === "system" ? (systemPalette?.matches ? "dark" : "light") : theme;
     root.dataset.readerTheme = palette;
-    if (availableThemes.includes("system")) {
-      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", palette === "dark" ? "#0e192e" : "#ffffff");
-    }
+    if (picker) picker.value = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", palette === "dark" ? "#0e192e" : "#ffffff");
     themes.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.readerTheme === theme)));
   }
 
@@ -57,6 +56,22 @@
   applyTheme();
   systemPalette?.addEventListener?.("change", () => { if (theme === "system") applyTheme(); });
   applyMotion();
+  function restorePreferences() {
+    theme = readPreference(keys.theme, availableThemes, "system");
+    motion = readPreference(keys.motion, ["full", "reduce"], "full");
+    applyTheme();
+    applyMotion();
+  }
+  addEventListener("storage", event => {
+    if (!event.key || Object.values(keys).includes(event.key)) restorePreferences();
+  });
+  addEventListener("pageshow", event => { if (event.persisted) restorePreferences(); });
+  picker?.addEventListener("change", () => {
+    if (!availableThemes.includes(picker.value)) return;
+    theme = picker.value;
+    applyTheme();
+    savePreference(keys.theme, theme);
+  });
   if (systemMotion?.addEventListener) systemMotion.addEventListener("change", applyMotion);
   else if (systemMotion?.addListener) systemMotion.addListener(applyMotion);
 

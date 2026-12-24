@@ -57,6 +57,65 @@
 .folio .roundup-grid .roundup-feature figure > a { width: 100%; }
 .folio .roundup-grid summary { cursor: pointer; }
 .folio .roundup-grid details > p { padding-bottom: 8px; }
+.folio-directory .reader-panel {
+  max-height: calc(100dvh - 84px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.folio.folio-directory .reader-theme-options { gap: 6px; }
+.folio.folio-directory .reader-theme-options button { padding-inline: 4px; min-width: 0; }
+.folio-directory .result-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin: 8px 0 20px;
+}
+.folio-directory .result-actions :is(a,button) {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--accent);
+  font-size: 15px;
+}
+.folio-directory .result-actions button {
+  padding: 5px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  cursor: pointer;
+}
+.folio-directory .result-actions button:hover { background: var(--accent-soft); }
+.folio-directory .result-actions button[hidden] { display: none; }
+.project-print-credit { display: none; }
+@media print {
+  html:has(.folio-directory) { color-scheme: light; }
+  body.folio.folio-directory.print-projects,
+  body.folio.folio-directory.print-projects #work { background: white !important; color: #162039 !important; }
+  body.folio-directory.print-projects #work :is(h1,h3,p,span,figcaption,summary,strong) { color: #162039 !important; }
+  body.folio-directory.print-projects #work a { color: #144d95 !important; text-decoration: underline; }
+  body.folio-directory.print-projects #work { padding: 0; }
+  body.folio-directory.print-projects #work .section-heading { display: block; margin: 0 0 5mm; border-bottom: 2px solid #164b95; }
+  body.folio-directory.print-projects #work .section-heading h1 { font-size: 20pt; padding: 0; }
+  body.folio-directory.print-projects #work .section-heading > p { display: none; }
+  body.folio-directory.print-projects .project-print-credit { display: block; margin: 2mm 0 4mm; font-size: 11pt; }
+  body.folio-directory.print-projects #project-results article { opacity: 1 !important; transform: none !important; }
+  body.folio-directory.print-projects #project-results .project-links { gap: 0 5mm; }
+  body.folio-directory.print-projects #project-results .project-body { padding: 3mm 0; }
+  body.folio-directory.print-projects #project-results .project-body h3 { margin: 1mm 0; font-size: 15pt; }
+  body.folio-directory.print-projects #project-results .project-media img { height: auto; max-height: 87mm; }
+  body.folio-directory.print-projects #project-results .project-media button { padding: 0; }
+  body.folio-directory.print-projects #project-results .project-media { border: 0; background: none; }
+  body.folio-directory.print-projects #project-results .project-details summary { list-style: none; }
+  .folio-directory .result-actions { display: none; }
+  body.folio-directory.print-projects main > :not(#work),
+  body.folio-directory.print-projects #work > .wrap > :not(.section-heading, #project-results),
+  body.folio-directory.print-projects .site-footer { display: none !important; }
+  body.folio.folio-directory.print-projects #project-results { display: block; }
+  body.folio.folio-directory.print-projects .project-item { break-inside: avoid; margin-bottom: 1em; }
+  body.folio.folio-directory #project-results .project-item[hidden] { display: none !important; }
+}
 @media (max-width: 760px) {
   .folio .roundup-grid,
   .folio .roundup-grid > .roundup-feature { grid-template-columns: minmax(0, 1fr); }

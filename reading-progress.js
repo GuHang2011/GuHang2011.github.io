@@ -12,6 +12,9 @@
   if (!meter || !fill || !percent || !current) return;
   const sections = [
     ["about", "About", "关于我"], ["work", "Projects", "工程项目"],
+    ["recent-projects", "Recent updates", "近期项目进展"],
+    ["engineering", "Technical topics", "技术问题"],
+    ["highlights", "Design decisions", "关键设计"],
     ["home-lab", "Live demos", "在线体验"],
     ["demos", "Live demos", "在线体验"], ["research", "Research", "研究工作"],
     ["notebook", "Learning", "学习记录"], ["background", "Experience", "教育与经历"],

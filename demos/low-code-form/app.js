@@ -1,4 +1,4 @@
-import { checkSchema, compareFields, fieldTypes, MAX_FIELDS, nextKey, validateField } from "./schema.mjs?v=20261219";
+import { checkSchema, compareFields, fieldTypes, MAX_FIELDS, nextKey, sameValue, validateField } from "./schema.mjs?v=reader-form-2";
 
 const form = document.querySelector("#dynamic-form"), list = document.querySelector("#schema-list");
 const json = document.querySelector("#schema-json"), result = document.querySelector("#form-result");
@@ -166,6 +166,12 @@ function reviewDraft() {
   try {
     if (new TextEncoder().encode(json.value).length > 65536) throw Error("Draft exceeds 64 KB / 草稿超过 64 KB。");
     const next = checkSchema(JSON.parse(json.value));
+    // Reformatting a configuration should never erase the preview inputs.
+    if (sameValue(schema, next)) {
+      output.dataset.state = "same";
+      output.textContent = t("Only formatting or property order changed. Discard the draft to resume editing. Your inputs will stay.", "仅排版或属性顺序不同。放弃草稿即可继续编辑，已填内容会保留。");
+      return;
+    }
     const delta = compareFields(schema, next);
     const changes = [
       [t("Add", "新增"), delta.added],
@@ -180,7 +186,7 @@ function reviewDraft() {
     }
     if (delta.reordered) output.append(make("p",t("Shared fields reordered", "已有字段的顺序发生变化。")));
     if (schema.title !== next.title || schema.id !== next.id) output.append(make("p",t("Form ID or title changed", "表单标识或标题有变化。")));
-    if (!output.childElementCount) output.textContent = t("No field changes.", "字段没有变化。");
+    if (!output.childElementCount) output.textContent = t("Other form properties changed.", "其他表单属性有变化。");
     output.dataset.state = "ready";
     candidate = next;
     byId("apply-json").disabled = false;
@@ -222,7 +228,12 @@ byId("reset-schema").onclick = () => {
 document.querySelector("#copy-json").addEventListener("click", async () => {
   if (!schema) return;
   try { await navigator.clipboard.writeText(json.value); configurationStatus.textContent = t("JSON copied.", "JSON 已复制。"); }
-  catch { configurationStatus.textContent = t("Clipboard unavailable. Select and copy from the JSON editor.", "剪贴板不可用，请在 JSON 编辑区中选中并复制。"); }
+  catch {
+    showEditor(true);
+    json.focus();
+    json.select();
+    configurationStatus.textContent = t("Clipboard unavailable. Copy the selected JSON manually.", "剪贴板不可用，已选中当前 JSON，请手动复制。");
+  }
 });
 document.querySelector("#apply-json").addEventListener("click", () => {
   reviewDraft();

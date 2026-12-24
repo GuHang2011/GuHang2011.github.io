@@ -42,7 +42,7 @@ export function checkSchema(value) {
 }
 
 // Compare JSON values by property name. Array indices encode the order of options.
-function sameValue(left, right) {
+export function sameValue(left, right) {
   const pending = [[left, right]];
   while (pending.length) {
     const [a, b] = pending.pop();
@@ -84,7 +84,14 @@ export function validateField(field, raw, zh = false) {
   if (!value) return field.required ? t("This field is required.", "此字段为必填项。") : "";
   if (field.minLength !== undefined && value.length < field.minLength) return t(`Use at least ${field.minLength} characters.`, `至少填写 ${field.minLength} 个字符。`);
   if (field.maxLength !== undefined && value.length > field.maxLength) return t(`Use at most ${field.maxLength} characters.`, `最多填写 ${field.maxLength} 个字符。`);
-  if (field.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return t("Enter a valid email.", "请输入有效邮箱。");
+  if (field.type === "email") {
+    const [user, domain, ...extra] = value.split("@");
+    const parts = (domain ?? "").split(".");
+    const label = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
+    if (extra.length || !/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+$/i.test(user) || parts.length < 2 || !parts.every(part => label.test(part))) {
+      return t("Enter a valid email.", "请输入有效邮箱。");
+    }
+  }
   if (field.type === "select" && !field.options.some(option => option.value === value)) return t("Choose a listed option.", "请选择配置中的有效选项。");
   if (field.type === "number") {
     const number = Number(value);

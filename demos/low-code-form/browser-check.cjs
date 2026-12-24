@@ -12,6 +12,16 @@ async function run() {
     await page.goto(url);
     await page.waitForSelector("#field-topic");
     await page.fill("#field-topic", "表单测试");
+    await page.fill("#field-contact", "name@example..org");
+    await page.selectOption("#field-format", "review");
+    await page.click(".form-submit");
+    assert.equal(await page.getAttribute("#field-contact", "aria-invalid"), "true");
+    await page.click("#show-json");
+    const current = JSON.parse(await page.inputValue("#schema-json"));
+    await page.fill("#schema-json", JSON.stringify(current));
+    assert.equal(await page.isDisabled("#apply-json"), true);
+    await page.click("#discard-json");
+    assert.equal(await page.inputValue("#field-topic"), "表单测试");
     await page.click("#example-invalid");
     const invalid = await page.inputValue("#schema-json");
     assert.equal(await page.isDisabled("#apply-json"), true);

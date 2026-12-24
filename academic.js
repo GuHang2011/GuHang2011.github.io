@@ -2,13 +2,15 @@
 
 (() => {
   const storageKey = "hang-gu-language";
-  let language = (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en";
+  const browserLanguage = (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en";
+  let language = browserLanguage;
   const progress = document.querySelector(".reading-progress span");
   const menu = document.querySelector(".menu-toggle");
   const header = document.querySelector(".site-header");
   const filterState = { publications: "all", projects: "all" };
   const projectSearch = document.querySelector("#project-search");
   const clearSearch = document.querySelector("[data-clear-search]");
+  const printProjects = document.querySelector("[data-print-projects]");
   const projectExpansion = document.querySelector("[data-project-expansion]");
   const expandProjects = document.querySelector("[data-project-expand]");
   let projectsExpanded = false;
@@ -74,6 +76,10 @@
       if (group === "projects") {
         const empty = document.querySelector("[data-project-empty]");
         if (empty) empty.hidden = visible.length > 0;
+        if (printProjects) {
+          printProjects.hidden = !visible.length;
+          printProjects.textContent = language === "zh" ? `打印所列 ${visible.length} 项` : `Print ${visible.length} ${visible.length === 1 ? "project" : "projects"}`;
+        }
         if (projectExpansion) projectExpansion.hidden = filter !== "all" || terms.length > 0;
         if (expandProjects) {
           expandProjects.setAttribute("aria-expanded", String(projectsExpanded));
@@ -86,7 +92,7 @@
     if (clearSearch) clearSearch.disabled = !projectSearch.value;
   }
 
-  function setLanguage(next) {
+  function setLanguage(next, remember = false) {
     if (languageInitialized && next !== language && document.body && document.documentElement.dataset.readerMotion !== "reduce" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       clearTimeout(languageMotionTimer);
       document.body.classList.remove("language-changing");
@@ -124,15 +130,28 @@
     document.title = document.documentElement.dataset[next === "zh" ? "titleZh" : "titleEn"] || (next === "zh" ? "顾航 | 学术研究与工程实践" : "Hang Gu | Research & Engineering");
     updateCounts();
     document.dispatchEvent(new CustomEvent("portfolio-language-change", { detail: { language: next } }));
-    try { localStorage.setItem(storageKey, next); } catch { /* Storage is optional. */ }
+    if (remember) {
+      try { localStorage.setItem(storageKey, next); } catch { /* Storage is optional. */ }
+    }
     languageInitialized = true;
   }
 
   document.querySelectorAll("[data-language]").forEach(button => {
-    button.addEventListener("click", () => setLanguage(button.dataset.language));
+    button.addEventListener("click", () => setLanguage(button.dataset.language, true));
   });
-  try { const saved = localStorage.getItem(storageKey); if (saved === "zh" || saved === "en") language = saved; } catch { /* Use the browser language when storage is unavailable. */ }
-  setLanguage(language);
+  function restoreLanguage() {
+    let next = browserLanguage;
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved === "zh" || saved === "en") next = saved;
+    } catch { if (languageInitialized) return; }
+    if (!languageInitialized || next !== language) setLanguage(next);
+  }
+  restoreLanguage();
+  addEventListener("storage", event => {
+    if (!event.key || event.key === storageKey) restoreLanguage();
+  });
+  addEventListener("pageshow", event => { if (event.persisted) restoreLanguage(); });
 
   document.querySelectorAll("[data-filter-group]").forEach(group => {
     const name = group.dataset.filterGroup;
@@ -349,10 +368,11 @@
     printing = true;
     printDetails = [...document.querySelectorAll("details")].map(element => [element, element.open]);
     printDetails.forEach(([element]) => { element.open = true; });
-    printHiddenItems = [...document.querySelectorAll('[data-collection] [data-category][hidden], [data-desk-note][hidden]')];
+    printHiddenItems = [...document.querySelectorAll('[data-collection]:not([data-collection="projects"]) [data-category][hidden], [data-desk-note][hidden]')];
     printHiddenItems.forEach(element => { element.hidden = false; });
   });
   addEventListener("afterprint", () => {
+    document.body.classList.remove("print-projects");
     if (!printing) return;
     printDetails.forEach(([element, open]) => { element.open = open; });
     printDetails = [];
@@ -361,6 +381,24 @@
     printing = false;
   });
   document.querySelector("[data-print]")?.addEventListener("click", () => window.print());
+  printProjects?.addEventListener("click", async () => {
+    // The browser may skip off-screen lazy images during printing.
+    const images = [...document.querySelectorAll("#project-results article:not([hidden]) img")];
+    printProjects.disabled = true;
+    try {
+      await Promise.race([
+        Promise.allSettled(images.map(image => {
+          image.loading = "eager";
+          return image.decode();
+        })),
+        new Promise(resolve => setTimeout(resolve, 3000))
+      ]);
+    } finally { printProjects.disabled = false; }
+    if (printProjects.hidden || document.hidden) return;
+    document.body.classList.add("print-projects");
+    try { window.print(); }
+    finally { if (!printing) document.body.classList.remove("print-projects"); }
+  });
   document.querySelector(".back-top")?.addEventListener("click", () => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.readerMotion === "reduce";
     const main = document.querySelector("main");

@@ -1,9 +1,24 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { checkSchema, compareFields, nextKey, validateField, MAX_FIELDS } from "./schema.mjs";
+import { checkSchema, compareFields, nextKey, sameValue, validateField, MAX_FIELDS } from "./schema.mjs";
 const initial = JSON.parse(readFileSync(new URL("./schema.json", import.meta.url), "utf8"));
 const field = { key: "sample", label: "Sample", type: "text", required: false };
+test("whitespace and key ordering alone do not replace a form", () => {
+  const copy = JSON.parse(JSON.stringify(initial));
+  copy.fields[0] = Object.fromEntries(Object.entries(copy.fields[0]).reverse());
+  assert.equal(sameValue(initial, copy), true);
+  assert.equal(sameValue(initial, { ...copy, title: "Changed" }), false);
+  copy.fields.reverse();
+  assert.equal(sameValue(initial, copy), false);
+});
+test("email domains must contain valid nonempty labels", () => {
+  const email = { ...field, type: "email" };
+  for (const address of ["demo@host..org", "demo@-host.org", "demo@host-.org", "demo@.org", "demo@host.org.", "demo@@host.org"]) {
+    assert.notEqual(validateField(email, address), "", address);
+  }
+  assert.equal(validateField(email, "demo+test@sub-1.example.org"), "");
+});
 test("default schema validates and returns an independent copy", () => {
   const parsed = checkSchema(initial); parsed.fields[0].label = "Changed"; assert.notEqual(initial.fields[0].label, "Changed");
 });

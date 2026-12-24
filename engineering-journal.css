@@ -86,6 +86,12 @@ html[lang^=zh] .folio-home .intro-bio {word-break:keep-all;overflow-wrap:anywher
 .folio-home .work-directory a,.folio-home .home-note>a {min-height:44px;display:inline-flex;align-items:center}
 .folio-home #home-lab,.folio-home #notebook,.folio-home #research {padding-block:52px}
 .folio-home #home-lab .work-update {min-width:0}
+.folio-home .lab-actions {display:flex;align-items:center;flex-wrap:wrap;gap:0 20px;margin-top:12px}
+.folio-home .update-copy .lab-actions a {margin:0;font-size:15px;min-height:44px}
+.folio-home .lab-actions a:first-child {font-weight:600}
+.folio-home .lab-actions a:not(:first-child) {color:var(--muted);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
+.folio-home .lab-actions a:is(:hover,:focus-visible) {color:var(--accent);text-decoration:underline}
+@media(max-width:520px){.folio-home .lab-actions {gap:0 14px;padding-right:34px}}
 .folio-home #home-lab .update-label {color:var(--marine);font-size:14px}
 .folio-home .research-pair {gap:36px}
 .folio-home .research-brief {padding-top:18px;border-top:2px solid var(--accent);display:flex;flex-direction:column;align-items:flex-start}

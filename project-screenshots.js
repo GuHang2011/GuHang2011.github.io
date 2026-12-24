@@ -74,6 +74,7 @@
     render();
     if (anchorRevealed) writeURL("replaceState");
     if (target) requestAnimationFrame(() => target.scrollIntoView({ block: "start", behavior: "instant" }));
+    restorePreview(target, params.get("view"));
   }
 
   function change() {
@@ -109,6 +110,100 @@
     writeURL();
     search.focus({ preventScroll: true });
   }));
+  // A single history entry owns all enlarged views of the same project.
+  const dialog = document.querySelector(".lightbox");
+  let restorePreview = () => {};
+  if (dialog?.querySelector(".lightbox-image")) {
+    const controls = document.createElement("div");
+    controls.className = "shot-switch";
+    const prev = document.createElement("button");
+    const next = document.createElement("button");
+    next.className = "shot-next";
+    prev.type = next.type = "button";
+    const position = document.createElement("span");
+    position.setAttribute("role", "status");
+    controls.append(prev, position, next);
+    dialog.querySelector(".lightbox-image").before(controls);
+    let views = [], current = null, opener = null, fromURL = false;
+    const items = card => [...card.querySelectorAll(".shot-button[data-preview]")];
+    function label() {
+      controls.hidden = views.length < 2;
+      prev.textContent = chinese() ? "上一张" : "Previous";
+      next.textContent = chinese() ? "下一张" : "Next";
+      position.textContent = (views.indexOf(current) + 1) + " / " + views.length;
+      position.setAttribute("aria-label", position.textContent + " · " + current.querySelector("img").alt);
+    }
+    function clearView() {
+      const url = new URL(location.href);
+      url.searchParams.delete("view");
+      const state = { ...history.state };
+      delete state.shotOpener;
+      try { history.replaceState(state, "", url); } catch { /* Optional history. */ }
+    }
+    grid.addEventListener("click", event => {
+      const button = event.target.closest(".shot-button[data-preview]");
+      if (!button || !dialog.open) return;
+      const card = button.closest(".shot-card");
+      const first = !current;
+      views = items(card);
+      current = button;
+      if (first) opener = views[history.state?.shotOpener] || button;
+      label();
+      if (fromURL) return;
+      const url = new URL(location.href);
+      url.hash = card.id;
+      url.searchParams.set("view", String(views.indexOf(current) + 1));
+      try {
+        if (first) history.pushState({ ...history.state, shotOpener: views.indexOf(opener) }, "", url);
+        else history.replaceState(history.state, "", url);
+      } catch { /* Preview remains usable if the URL cannot be updated. */ }
+    });
+    // Reuse the image loader, error handling and retry action from academic.js.
+    function step(by) {
+      if (views.length > 1) views[(views.indexOf(current) + by + views.length) % views.length].click();
+    }
+    prev.addEventListener("click", () => step(-1));
+    next.addEventListener("click", () => step(1));
+    dialog.addEventListener("keydown", event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || views.length < 2) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      step(event.key === "ArrowLeft" ? -1 : 1);
+    });
+    restorePreview = (card, value) => {
+      const button = card && /^[1-9]\d*$/.test(value) && items(card)[Number(value) - 1];
+      if (!button) {
+        if (value !== null) clearView();
+        if (dialog.open && current) dialog.close();
+        return;
+      }
+      if (dialog.open && current === button) return;
+      if (!current) {
+        const extra = (items(card)[history.state?.shotOpener] || button).closest("details");
+        if (extra) extra.open = true;
+      }
+      fromURL = true;
+      try { button.click(); } finally { fromURL = false; }
+    };
+    dialog.addEventListener("close", () => {
+      if (dialog.open || !current) return;
+      const trigger = opener;
+      current = opener = null;
+      if (trigger.getClientRects().length) {
+        trigger.focus({ preventScroll: true });
+        // A shared mobile view can sit far below the project's primary image.
+        const rect = trigger.getBoundingClientRect();
+        const header = document.querySelector(".site-header")?.getBoundingClientRect().bottom || 0;
+        if (rect.top < header || rect.bottom > innerHeight) {
+          trigger.scrollIntoView({ block: "center", behavior: "instant" });
+        }
+      }
+      if (!new URL(location.href).searchParams.has("view")) return;
+      if (Number.isInteger(history.state?.shotOpener)) history.back();
+      else clearView();
+    });
+    document.addEventListener("portfolio-language-change", () => { if (current) label(); });
+  }
   window.addEventListener("popstate", readURL);
   window.addEventListener("hashchange", readURL);
   document.addEventListener("portfolio-language-change", render);

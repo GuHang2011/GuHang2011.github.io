@@ -1,0 +1,72 @@
+/* The gallery and demo directory share the same native theme picker. */
+[data-directory-theme] {
+  padding: 0 5px;
+  min-height: 40px;
+  border: 1px solid #94a7bf;
+  border-radius: 5px;
+  color: var(--ink);
+  background-color: var(--paper);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+[data-directory-theme]:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+body[data-demo=demos] .site-header .header-inner .header-controls select[data-directory-theme] {
+  color-scheme: dark;
+  min-height: 44px;
+  background: #11213b;
+  color: #edf4ff;
+  border-color: #7793b5;
+}
+.site-header .language-controls button { height: 38px; font-size: 13px }
+.screenshot-gallery .header-controls { margin: 0 }
+.screenshot-gallery .shot-intro h1 { text-wrap: balance }
+@media(max-width:850px) {
+  .site-header .language-controls button { height: 44px; min-width: 40px }
+  .site-header [data-directory-theme] { min-height: 44px }
+  body[data-demo=demos] .header-inner { column-gap: 5px }
+  body[data-demo=demos] .header-controls { gap: 5px }
+  body[data-demo=demos] .brand { min-height: 0; align-self: center }
+}
+@media(max-width:720px) {
+  .screenshot-gallery .header-controls { grid-row: 1; grid-column: 2 }
+  .screenshot-gallery .brand { min-height: 0 }
+  .shot-nav { gap: 20px; font-size: 14px }
+  .shot-nav a { padding-block: 3px }
+}
+@media(max-width:355px) {
+  body[data-demo=demos] .site-header .brand { font-size: 14px }
+}
+@media screen {
+  html[data-reader-theme=dark] { color-scheme: dark }
+  html[data-reader-theme=dark] body:is(.screenshot-gallery, [data-demo=demos]) {
+    --ink: #eaf2ff;
+    --muted: #bdcee5;
+    --subtle: #b0c5df;
+    --accent: #91c6ff;
+    --accent-hover: #bedcff;
+    --accent-soft: #233f63;
+    --surface: #162947;
+    --paper: #142644;
+    --line: #40597b;
+    background: #0e192e;
+    color: var(--ink);
+  }
+  html[data-reader-theme=dark] .screenshot-gallery :is(.site-header,.shot-tools,.shot-card,.shot-empty,.shot-search-input input,.shot-filters button,.shot-button),
+  html[data-reader-theme=dark] body[data-demo=demos] :is(.demo-entry,.demo-image) {
+    color: var(--ink); background: var(--paper); border-color: var(--line);
+  }
+  html[data-reader-theme=dark] .screenshot-gallery .shot-more { border-color: var(--line) }
+  html[data-reader-theme=dark] .screenshot-gallery .shot-search-input input::placeholder { color: var(--subtle) }
+  html[data-reader-theme=dark] .screenshot-gallery :is(.shot-search-input button,.shot-empty button,.shot-switch button:hover,.shot-filters button:hover) {
+    background: var(--accent-soft); color: var(--accent); border-color: #6482a7;
+  }
+  html[data-reader-theme=dark] .screenshot-gallery .shot-filters button[aria-pressed=true] { background: var(--accent); color: #10203b }
+  html[data-reader-theme=dark] .screenshot-gallery .shot-anchor-note { color: var(--accent) }
+  html[data-reader-theme=dark] .lightbox-close img { filter: brightness(0) invert(1) }
+  html[data-reader-theme=dark] body[data-demo=demos] :is(.section-number,.demo-entry-body > p.demo-capture,.demo-footnotes) { color: var(--muted) }
+  html[data-reader-theme=dark] body[data-demo=demos] .demo-entry-body .project-links a { color: var(--accent) }
+}
+html[data-reader-motion=reduce] *, html[data-reader-motion=reduce] *::before, html[data-reader-motion=reduce] *::after {
+  animation: none !important; transition: none !important;
+}
