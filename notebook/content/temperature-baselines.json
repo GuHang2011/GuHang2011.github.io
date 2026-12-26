@@ -1,0 +1,154 @@
+{
+  "slug": "temperature-baselines",
+  "title": {
+    "zh": "同一天的气温预报，为什么 MAE 和 RMSE 选出了不同的赢家？",
+    "en": "Why do MAE and RMSE pick different forecasts?"
+  },
+  "summary": {
+    "zh": "用南京附近的 ERA5 气温做一次回放。提前 6 小时预报，沿用最近气温，还是抄昨天同一时刻的数值？把 2 月 23 日的 24 个误差摊开看，关键在上午十点到下午三点。",
+    "en": "For a six-hour temperature forecast near Nanjing, should I carry the latest value forward or use yesterday’s reading at the same hour? Six hours on 23 February explain why the answer depends on the score."
+  },
+  "category": "models",
+  "kind": "study",
+  "minutes": 5,
+  "date": "2026-12-16",
+  "tags": ["ERA5", "MAE", "RMSE", "气温预报", "基线", "温度预测", "持续法", "气象", "Nanjing", "temperature forecast", "baselines", "persistence", "Open-Meteo"],
+  "basis": {
+    "zh": "本练习取自 Open-Meteo 提供的 ERA5 再分析资料，按北京时间截取 2024 年 2 月 17 至 24 日的 2 米气温，另行计算预报值与误差。请求位置为 32.06°N、118.80°E，返回网格中心为 32.00°N、118.75°E。接口默认做地形降尺度，返回海拔 13 米。选取 23 日是为了讲清两项指标的差别，不能据此估计排名翻转的常见程度。",
+    "en": "The exercise uses ERA5 reanalysis from Open-Meteo. I selected hourly 2 m temperatures from 17 to 24 February 2024, Beijing time, and calculated the forecasts and errors. The request used 32.06°N, 118.80°E. The returned grid centre is 32.00°N, 118.75°E, with default terrain downscaling to 13 m. I chose 23 February to illustrate the difference between scores. This example cannot tell us how often the rankings reverse."
+  },
+  "sections": [
+    {
+      "id": "one-hour",
+      "title": {
+        "zh": "上午九点，预报下午三点",
+        "en": "At 09:00, forecast 15:00"
+      },
+      "paragraphs": [
+        {
+          "zh": "假设现在是 2024 年 2 月 23 日早上九点。南京附近的气温是 −2.2 °C。我要填下午三点的预报，有两个简单的办法。按持续法，假设气温保持不变，填 −2.2 °C。按昨天同刻法，翻出 22 日下午三点的记录，填 −1.7 °C。",
+          "en": "It is 09:00 on 23 February 2024. The temperature near Nanjing is −2.2 °C. I need a forecast for 15:00. Persistence assumes the temperature stays at −2.2 °C. The other rule looks up the same hour yesterday, which gives −1.7 °C."
+        },
+        {
+          "zh": "把时间拨到三点，参考值是 0.3 °C。用预报值减去参考值，两次误差分别是 −2.5 °C 和 −2.0 °C。两种方法都报冷了，昨天同刻法更接近。那一整天呢？",
+          "en": "At 15:00 the reference value is 0.3 °C. Subtract it from each forecast and the errors are −2.5 °C and −2.0 °C. Both forecasts are too cold. Yesterday’s value is closer at this hour. Does that hold for the whole day?"
+        },
+        {
+          "zh": "这次回放用 Open-Meteo 提供的 ERA5 再分析气温，同时作输入和参考。它来自网格资料，与气象站实测有区别。计算时假设每个整点的数据立刻可用，实际发布会有延迟，所以这是对照练习，无法还原当天的业务预报。",
+          "en": "I used ERA5 reanalysis from Open-Meteo as both the input and reference. It is a gridded estimate and may differ from a station measurement. The replay assumes values arrive instantly at each hour. Actual publication takes time, so this exercise cannot reconstruct the operational forecasts issued that day."
+        }
+      ],
+      "demo": {
+        "url": "../demos/temperature-lab/?h=6&day=5&hour=15",
+        "label": {
+          "zh": "打开气温预报基线实验，核对 23 日 15:00 的三个值",
+          "en": "Open the temperature lab at 15:00 on 23 February"
+        }
+      }
+    },
+    {
+      "id": "six-hours",
+      "title": {
+        "zh": "六个小时怎样改变排名",
+        "en": "Six hours change the ranking"
+      },
+      "paragraphs": [
+        {
+          "zh": "从零点到晚上十一点，每小时都提前 6 小时做一次预报。先算平均绝对误差（MAE）。把误差的正负号去掉，求和后除以 24。持续法算出来是 22.0 ÷ 24 ≈ 0.917 °C，昨天同刻法是 24.2 ÷ 24 ≈ 1.008 °C。持续法的平均偏差幅度更小。",
+          "en": "Each target hour from midnight through 23:00 gets its own forecast made six hours earlier. For mean absolute error (MAE), drop the signs, sum the errors and divide by 24. Persistence gives 22.0 ÷ 24 ≈ 0.917 °C. Yesterday’s rule gives 24.2 ÷ 24 ≈ 1.008 °C. Persistence has the smaller average miss."
+        },
+        {
+          "zh": "再算均方根误差（RMSE）。把每次误差平方，取平均，再开平方。持续法是 √(34.92 ÷ 24) ≈ 1.206 °C，昨天同刻法是 √(29.70 ÷ 24) ≈ 1.112 °C。名次换了。",
+          "en": "For root mean squared error (RMSE), square each error, average the squares and take the square root. Persistence scores √(34.92 ÷ 24) ≈ 1.206 °C. Yesterday’s rule scores √(29.70 ÷ 24) ≈ 1.112 °C. Now yesterday’s rule is ahead."
+        },
+        {
+          "zh": "回头看图，10:00 到 15:00 气温一路回升，持续法还在用凌晨四点到上午九点的低温。这六个整点只占全天四分之一，却贡献了持续法全天 75.8% 的误差平方和（26.47 ÷ 34.92）。昨天同刻法在这段时间的误差平方和只有 12.83 °C²。",
+          "en": "From 10:00 through 15:00 the temperature climbs. Persistence is still using the cold values from 04:00 through 09:00. Those six targets account for a quarter of the day and 75.8% of the sum of squared errors for persistence (26.47 ÷ 34.92). Yesterday’s rule accumulates just 12.83 °C² over those six hours."
+        }
+      ],
+      "callout": {
+        "zh": "一次 2 °C 的误差和两次 1 °C 的误差，对绝对误差总和的贡献相同。平方后再相加，前者贡献 4 °C²，后者合计 2 °C²。大误差集中出现的时段，值得单独翻出来看。",
+        "en": "One miss of 2 °C and two misses of 1 °C contribute equally to the absolute error total. Their squared contributions are 4 °C² and 2 °C² respectively. Look for stretches where the large misses cluster."
+      }
+    },
+    {
+      "id": "window",
+      "title": {
+        "zh": "换到降温那天再看",
+        "en": "Try a day when it cooled"
+      },
+      "paragraphs": [
+        {
+          "zh": "2 月 19 日 16:00，参考气温是 7.7 °C。往前推 6 小时是 14.6 °C，前一天同一时刻却高达 23.7 °C。沿用昨天的值，这一个小时就高估了 16.0 °C。",
+          "en": "At 16:00 on 19 February the reference temperature is 7.7 °C. Six hours earlier it was 14.6 °C. At the same time the previous day it was 23.7 °C. Yesterday’s rule overshoots by 16.0 °C in that single hour."
+        },
+        {
+          "zh": "样本共 192 小时。2 月 17、18 日的 48 小时只作历史输入，所有预报时长都在 19 日至 24 日的同一组 144 个整点上评分。提前 6 小时预报时，持续法的 MAE 和 RMSE 分别为 1.169 °C、1.737 °C，昨天同刻法为 3.681 °C、5.524 °C。放回六天看，持续法两项都更低。",
+          "en": "The sample spans 192 hours. The first 48 hours on 17 and 18 February supply history. Every lead time uses the same 144 target hours from 19 through 24 February. For six-hour forecasts, persistence gets an MAE of 1.169 °C and an RMSE of 1.737 °C. Yesterday’s rule gets 3.681 °C and 5.524 °C. Both scores favour persistence across these six days."
+        },
+        {
+          "zh": "如果把结果放到看板上，我会在分数旁边写明预报时长、覆盖日期和样本数，并让读者能从分数点回每小时的记录。这六天只覆盖南京附近的一小段天气过程。要给业务选方法，还得换季节、换地点，并按真实数据到达时间重跑。",
+          "en": "On a dashboard I would show the lead time, dates and sample size beside each score, with a way to inspect the hourly records. These six days capture only a short spell near Nanjing. Before choosing a method for operations, I would test other seasons and locations using actual data arrival times."
+        }
+      ],
+      "demo": {
+        "url": "../demos/temperature-lab/?h=6&day=1&hour=16",
+        "label": {
+          "zh": "核对 19 日 16:00，再把日期切换到全部六天",
+          "en": "Check 16:00 on 19 February, then switch to all six days"
+        }
+      }
+    },
+    {
+      "id": "reproduce",
+      "title": {
+        "zh": "用 24 小时预报检查代码",
+        "en": "A check at a 24-hour lead"
+      },
+      "paragraphs": [
+        {
+          "zh": "目标时刻记作 t，提前 h 小时预报。持续法取 T[t−h]，昨天同刻法取 T[t−24]。把 h 设为 24，两条曲线应该完全重合。哪怕只有一个点对不上，也该先检查日期边界和下标。",
+          "en": "Let t be the target hour and h the lead time. Persistence reads T[t−h] and yesterday’s rule reads T[t−24]. At h = 24 the lines should coincide at every point. If even one point differs, check the dates and array indices."
+        },
+        {
+          "zh": "把下方来源里的 data.json 放到当前目录，运行这段 Python。数组从 17 日零点开始，23 日零点的下标是 6 × 24 = 144。把 targets 改成 range(48, 192) 就能复算六天的结果。",
+          "en": "Save data.json from the sources below in your working directory and run this Python snippet. Index 0 is midnight on the 17th, so midnight on the 23rd is 6 × 24 = 144. Set targets to range(48, 192) to score all six days."
+        }
+      ],
+      "demo": {
+        "url": "../demos/temperature-lab/?h=24&day=5&hour=15",
+        "label": {
+          "zh": "切换到提前 24 小时，检查两种预报是否重合",
+          "en": "Compare the two lines at a 24-hour lead"
+        }
+      },
+      "code": {
+        "language": "Python 3",
+        "text": "import json\nfrom math import sqrt\nfrom pathlib import Path\n\nT = json.loads(Path('data.json').read_text(encoding='utf-8'))['temperatures']\ntargets = range(144, 168)\n\ndef errors(lag):\n    return [T[t - lag] - T[t] for t in targets]\n\nh = 6\nfor name, lag in [('persistence', h), ('yesterday', 24)]:\n    e = errors(lag)\n    mae = sum(abs(x) for x in e) / len(e)\n    rmse = sqrt(sum(x*x for x in e) / len(e))\n    print(name, f'MAE {mae:.3f}  RMSE {rmse:.3f}')"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "url": "../demos/temperature-lab/data.json",
+      "label": { "zh": "下载这次练习的 data.json（192 个小时的气温和请求参数）", "en": "Get data.json for the exercise, including 192 hourly values and request parameters" }
+    },
+    {
+      "url": "https://github.com/GuHang2011/GuHang2011.github.io/tree/main/demos/temperature-lab",
+      "label": { "zh": "实验源码、测试和完整的 Python 复算脚本", "en": "Lab source code, tests and full Python reproduction script" }
+    },
+    {
+      "url": "https://open-meteo.com/",
+      "label": { "zh": "气象数据由 Open-Meteo 提供，本文截取日期并计算了基线和误差", "en": "Weather data by Open-Meteo. This exercise selects a time window and computes baselines and errors." }
+    },
+    {
+      "url": "https://doi.org/10.24381/cds.adbb2d47",
+      "label": { "zh": "Hersbach 等，ERA5 逐小时单层再分析资料，C3S / ECMWF", "en": "Hersbach et al., ERA5 hourly data on single levels, C3S / ECMWF" }
+    },
+    {
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "label": { "zh": "数据许可 CC BY 4.0", "en": "Data licence CC BY 4.0" }
+    }
+  ],
+  "related": ["energy-forecast-baselines", "rain-forecast-verification", "spatiotemporal-validation"]
+}

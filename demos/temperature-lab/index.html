@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN" data-title-zh="气温预报基线实验 · 顾航" data-title-en="Temperature forecast baselines · Hang Gu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>气温预报基线实验 · 顾航</title>
+  <meta name="description" content="用南京附近 ERA5 逐小时气温比较持续法和昨日同期法，查看 1、6、12、24 小时预报的 MAE、RMSE 与偏差。">
+  <link rel="canonical" href="https://guhang2011.github.io/demos/temperature-lab/">
+  <link rel="stylesheet" href="../../fonts.css">
+  <link rel="stylesheet" href="lab.css">
+  <script src="../../reader.js?v=reader-v4" defer></script>
+  <script src="../../academic.js?v=reader-v4" defer></script>
+  <script type="module" src="lab.mjs"></script>
+</head>
+<body>
+  <header><nav class="wrap">
+    <a class="brand" href="../../#home-lab">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1256c5"/><path d="M4 21l7-7 5 5 10-11M4 26l7-6 5 4 10-9" stroke="white" stroke-width="2" fill="none"/></svg>
+      <span data-zh="顾航" data-en="Hang Gu">顾航</span>
+    </a>
+    <a href="../" class="directory" data-zh="演示目录" data-en="All demos">演示目录</a>
+    <a href="../../notebook/temperature-baselines.html" data-zh="实验笔记" data-en="Field notes">实验笔记</a>
+    <div class="settings">
+      <select data-directory-theme aria-label="外观" data-zh-label="外观" data-en-label="Appearance">
+        <option value="system" data-zh="自动" data-en="Auto">自动</option><option value="light" data-zh="浅色" data-en="Light">浅色</option><option value="dark" data-zh="深色" data-en="Dark">深色</option>
+      </select>
+      <button data-language="zh" lang="zh-CN" aria-label="中文">中</button>
+      <button data-language="en" lang="en" aria-label="English">EN</button>
+    </div>
+  </nav></header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <p class="eyebrow" data-zh="南京附近　/　2024 年 2 月　/　ERA5" data-en="NEAR NANJING　/　FEB 2024　/　ERA5">南京附近　/　2024 年 2 月　/　ERA5</p>
+        <h1 data-zh="气温预报基线实验" data-en="Temperature forecast baselines">气温预报基线实验</h1>
+      </div>
+      <p class="lead" data-zh="要预报下午三点的气温，用今天早上的温度，还是用昨天下午三点的温度？先看 2 月 23 日，再试试整整六天。" data-en="To predict 3 pm, would you use this morning’s temperature or yesterday’s at 3 pm? Try 23 February, then compare all six days.">要预报下午三点的气温，用今天早上的温度，还是用昨天下午三点的温度？先看 2 月 23 日，再试试整整六天。</p>
+    </div>
+    <p id="loading" role="status"><span data-zh="正在读取逐小时气温…" data-en="Loading hourly temperatures…">正在读取逐小时气温…</span></p>
+    <p id="error" role="alert" hidden><span data-zh="无法读取气温样本。请重新加载，或打开下方数据文件。" data-en="Unable to read the sample. Reload or open the data file below.">无法读取气温样本。请重新加载，或打开下方数据文件。</span> <button id="retry" data-zh="重新加载" data-en="Reload">重新加载</button></p>
+    <noscript>浏览器需启用 JavaScript 才能查看图表。<a href="../../notebook/temperature-baselines.html">阅读计算过程</a></noscript>
+    <div id="lab" hidden>
+      <div class="controls">
+        <div role="group" aria-labelledby="lead-label">
+          <span id="lead-label" data-zh="提前多久" data-en="Forecast lead">提前多久</span>
+          <div class="leads"><button type="button" data-h="1" aria-pressed="false">1 h</button><button type="button" data-h="6" aria-pressed="true">6 h</button><button type="button" data-h="12" aria-pressed="false">12 h</button><button type="button" data-h="24" aria-pressed="false">24 h</button></div>
+        </div>
+        <label><span data-zh="验证日期" data-en="Target date">验证日期</span>
+          <select id="day"><option value="0" data-zh="全部 6 天" data-en="All 6 days">全部 6 天</option><option value="1" data-zh="2 月 19 日" data-en="19 Feb">2 月 19 日</option><option value="2" data-zh="2 月 20 日" data-en="20 Feb">2 月 20 日</option><option value="3" data-zh="2 月 21 日" data-en="21 Feb">2 月 21 日</option><option value="4" data-zh="2 月 22 日" data-en="22 Feb">2 月 22 日</option><option value="5" selected data-zh="2 月 23 日" data-en="23 Feb">2 月 23 日</option><option value="6" data-zh="2 月 24 日" data-en="24 Feb">2 月 24 日</option></select>
+        </label>
+        <button id="csv" data-zh="导出 CSV ↓" data-en="Export CSV ↓">导出 CSV ↓</button>
+      </div>
+      <div class="work">
+        <section class="chart" aria-labelledby="plot-title">
+          <div class="section-title"><h2 id="plot-title" data-zh="逐小时气温" data-en="Hourly temperature">逐小时气温</h2><span>°C　/　UTC+8</span></div>
+          <div id="legend"><span class="actual"><i aria-hidden="true"></i><span data-zh="再分析参考值" data-en="ERA5 reference">再分析参考值</span></span><span class="persistence"><i aria-hidden="true"></i><span data-zh="持续法" data-en="Persistence">持续法</span></span><span class="yesterday"><i aria-hidden="true"></i><span data-zh="昨日同期" data-en="Yesterday">昨日同期</span></span></div>
+          <svg id="plot" role="img" aria-labelledby="plot-title plot-desc" width="100%" height="284" xmlns="http://www.w3.org/2000/svg"></svg>
+          <p id="plot-desc" class="sr"></p>
+          <div class="scrub"><label for="hour"><span data-zh="查看时刻" data-en="Inspect">查看时刻</span> <strong id="timestamp"></strong></label><input id="hour" type="range" min="0" max="23" value="15" step="1"></div>
+          <dl id="values"><div class="actual"><dt data-zh="参考气温" data-en="Reference">参考气温</dt><dd id="actual"></dd><dd class="time" id="actual-time"></dd></div><div class="persistence"><dt data-zh="持续法" data-en="Persistence">持续法</dt><dd id="persistence"></dd><dd class="time" id="persistence-time"></dd></div><div class="yesterday"><dt data-zh="昨日同期" data-en="Yesterday">昨日同期</dt><dd id="yesterday"></dd><dd class="time" id="yesterday-time"></dd></div></dl>
+        </section>
+        <section class="results" aria-labelledby="score-title">
+          <div class="section-title"><h2 id="score-title" data-zh="误差对比" data-en="Error scores">误差对比</h2><span id="count"></span></div>
+          <table aria-labelledby="score-title">
+            <thead><tr><th scope="col" data-zh="方法" data-en="Method">方法</th><th scope="col">MAE</th><th scope="col">RMSE</th><th scope="col" data-zh="偏差" data-en="Bias">偏差</th></tr></thead>
+            <tbody id="scores"></tbody>
+          </table>
+          <p class="hint" data-zh="MAE 和 RMSE 越小越好。偏差为正表示整体偏暖。" data-en="Lower MAE and RMSE are better. Positive bias means forecasts run warm.">MAE 和 RMSE 越小越好。偏差为正表示整体偏暖。</p>
+          <div class="finding" role="status" aria-atomic="true"><h3 id="verdict"></h3><p id="why"></p></div>
+          <a class="read" href="../../notebook/temperature-baselines.html" data-zh="读笔记，看看每一步怎么算 →" data-en="Read the worked example →">读笔记，看看每一步怎么算 →</a>
+        </section>
+      </div>
+    </div>
+    <footer>
+      <p><span data-zh="数据来自" data-en="Weather data by">数据来自</span> <a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://doi.org/10.24381/cds.adbb2d47">ERA5 (C3S / ECMWF)</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+      <p data-zh="取南京附近 2 米气温再分析序列，截取 2 月 17 至 24 日共 192 小时，前 48 小时作为历史，后 144 小时计算误差。回算假设气温在起报时已可用，忽略资料延迟。这里没有使用站点实测或实时预报。" data-en="This retrospective exercise uses 192 hourly 2 m reanalysis values near Nanjing, 17–24 February. The first 48 hours provide history and the remaining 144 are scored. It assumes zero reporting delay and uses neither station observations nor live forecasts.">取南京附近 2 米气温再分析序列，截取 2 月 17 至 24 日共 192 小时，前 48 小时作为历史，后 144 小时计算误差。回算假设气温在起报时已可用，忽略资料延迟。这里没有使用站点实测或实时预报。</p>
+      <div class="links"><a href="data.json" data-zh="气温数据 JSON" data-en="Hourly JSON">气温数据 JSON</a><a href="https://github.com/GuHang2011/GuHang2011.github.io/tree/main/demos/temperature-lab" data-zh="用 Python 复算" data-en="Reproduce in Python">用 Python 复算</a><a href="../" data-zh="全部演示" data-en="All demos">全部演示</a></div>
+    </footer>
+  </main>
+</body>
+</html>

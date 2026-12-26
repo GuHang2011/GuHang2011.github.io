@@ -1,8 +1,10 @@
 # Learning & project reflections · 学习笔记与项目心得
 
+笔记集共 **57 篇中英双语笔记**。下方保留各批次的历史篇数。
+
 ## 2026-12-21 · 两本书里的降雨提醒
 
-[《模型思维》与条件概率](bayes-rain-alerts.html)和[《气象大数据与人工智能》与预报检验](rain-forecast-verification.html)用同一组自拟数据解释命中率、虚警率和假阳性率。可切换达标频率、提醒规则和漏报代价，附 Python 练习。笔记集共 **56 篇中英双语笔记**，下方保留各批次历史篇数。
+[《模型思维》与条件概率](bayes-rain-alerts.html)和[《气象大数据与人工智能》与预报检验](rain-forecast-verification.html)用同一组自拟数据解释命中率、虚警率和假阳性率。可切换达标频率、提醒规则和漏报代价，附 Python 练习。
 
 ## 2026-12-21 · Agent 的保存结果
 
@@ -15,6 +17,10 @@
 ## 2026-12-19 · 低代码表单的重复 ID
 
 新增[一个叫 count 的字段，为什么让表单报错？](field-id-collision.html)。在[表单工作台](../demos/low-code-form/#example-count)应用示例草稿，再试空值和数字 0。文中附最小配置、旧版源码和两行浏览器检查代码。笔记集共 **52 篇中英双语笔记**，下方篇数按当时记录保留。
+
+## 2026-12-16 · 气温预报的两种评分
+
+[同一天的气温预报，为什么 MAE 和 RMSE 选出了不同的赢家？](temperature-baselines.html) 打开[气温预报基线实验](../demos/temperature-lab/?h=6&day=5&hour=15)，用南京附近的 ERA5 再分析气温核对每个整点。附 Python 复算代码与数据来源。
 
 ## 2026-12-16 · 重复文件核验
 

@@ -1,9 +1,10 @@
 # Interactive Learning Experiments / 交互学习实验
 
-Small, newly written experiments based on themes found in local study and teaching materials. All records and supplied model scores are synthetic. These examples demonstrate implementation and reasoning; they are not evidence of production deployment or new research results.
+Small, newly written experiments based on themes found in local study and teaching materials. The temperature lab uses a fixed ERA5 reanalysis sample from [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Other exercises use examples or simulated records as indicated. These examples demonstrate implementation and reasoning; they are not evidence of production deployment or new research results.
 
 | Experiment | Online | Code and Notes |
 | --- | --- | --- |
+| 气温预报基线实验 · Temperature forecast baselines | [Compare hourly errors](https://guhang2011.github.io/demos/temperature-lab/) | [Data and reproduction](temperature-lab/README.md) · [Note](../notebook/temperature-baselines.html) |
 | Agent draft review | [Review a draft](https://guhang2011.github.io/demos/agent-workbench/) | [Workflow and tests](agent-workbench/README.md) |
 | MeteoFormer weather workspace | [Synthetic snapshot](https://guhang2011.github.io/meteoformer-weather-system/) | [Source and setup](https://github.com/GuHang2011/meteoformer-weather-system) |
 | React typed workflow board | [Workflow board](https://guhang2011.github.io/demos/react-workflow/) | [React source and state notes](react-workflow/README.md) |
@@ -26,9 +27,9 @@ Small, newly written experiments based on themes found in local study and teachi
 
 ## Directory update · 16 November 2026
 
-[The demo directory](https://guhang2011.github.io/demos/) now includes MeteoFormer and the streaming-response lab. Its entries follow the same order as the reading map above. Each card uses a real UI capture dated **13 November 2026**, with the sample-data scope shown beside it; this date describes the screenshot, not a claim that the project was updated today. [Capture provenance](../assets/project-previews/20261113/manifest.json).
+[The demo directory](https://guhang2011.github.io/demos/) now includes MeteoFormer and the streaming-response lab. Its entries follow the same order as the reading map above. The original cards use real UI captures dated **13 November 2026**, with the sample-data scope shown beside it; this date describes the screenshot, not a claim that the project was updated today. [Capture provenance](../assets/project-previews/20261113/manifest.json).
 
-目录补齐气象工作台与流式回答实验，预览统一为 2026-11-13 的实际界面截图。气象页使用合成预报快照；流式回答使用本地预设文本，不连接模型服务。截图保留完整画面，卡片附数据范围与对应源码。
+目录补齐气象工作台与流式回答实验，最初一批预览为 2026-11-13 的实际界面截图。气象页使用合成预报快照；流式回答使用本地预设文本，不连接模型服务。截图保留完整画面，卡片附数据范围与对应源码。
 
 ## Reproduce
 

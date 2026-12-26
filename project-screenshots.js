@@ -170,6 +170,12 @@
       event.preventDefault();
       step(event.key === "ArrowLeft" ? -1 : 1);
     });
+    // A direct fragment link can move focus back to the page after showModal().
+    function focusSharedPreview() {
+      if (dialog.open && !dialog.contains(document.activeElement)) {
+        dialog.querySelector(".lightbox-close")?.focus({ preventScroll: true });
+      }
+    }
     restorePreview = (card, value) => {
       const button = card && /^[1-9]\d*$/.test(value) && items(card)[Number(value) - 1];
       if (!button) {
@@ -184,6 +190,8 @@
       }
       fromURL = true;
       try { button.click(); } finally { fromURL = false; }
+      requestAnimationFrame(focusSharedPreview);
+      if (document.readyState !== "complete") window.addEventListener("load", focusSharedPreview, { once: true });
     };
     dialog.addEventListener("close", () => {
       if (dialog.open || !current) return;

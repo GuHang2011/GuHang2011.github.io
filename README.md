@@ -2,9 +2,17 @@
 
 [个人主页](https://guhang2011.github.io/) · [项目与演示](https://guhang2011.github.io/projects.html) · [学习笔记](https://guhang2011.github.io/notebook/) · [简历](https://guhang2011.github.io/research/cv.html)
 
-这里整理我的前端与应用开发项目、教学案例和研究记录。先从首页的作物巡检、辅导员协作和配置化表单看起；项目目录收录 17 个项目入口，笔记集有 56 篇中英双语文章。
+这里整理我的前端与应用开发项目、教学案例和研究记录。先从首页的作物巡检、辅导员协作和配置化表单看起；项目目录收录 17 个项目入口，笔记集有 57 篇中英双语文章。
 
-This repository contains my engineering portfolio, project demonstrations and bilingual study notes. The homepage starts with crop inspection, campus collaboration and configurable forms. The directory includes 17 projects; the notebook contains 56 articles.
+This repository contains my engineering portfolio, project demonstrations and bilingual study notes. The homepage starts with crop inspection, campus collaboration and configurable forms. The directory includes 17 projects; the notebook contains 57 articles.
+
+## 气温预报基线实验 · Temperature forecast baselines
+
+[打开实验](https://guhang2011.github.io/demos/temperature-lab/) · [读计算过程](https://guhang2011.github.io/notebook/temperature-baselines.html) · [数据、来源与复算脚本](demos/temperature-lab/)
+
+拿南京附近 192 小时的 ERA5 再分析气温做回算。2 月 23 日，提前 6 小时预报，沿用起报气温的 MAE 为 0.917 °C，昨日同期为 1.008 °C。改看 RMSE，后者更低。选择日期和时长，导出逐小时误差，看看哪些时刻改变了排名。
+
+Compare persistence and the same hour yesterday on six fixed days near Nanjing. Explore four lead times, export a CSV and reproduce the scores in Python. Weather data by [Open-Meteo](https://open-meteo.com/) · [ERA5](https://doi.org/10.24381/cds.adbb2d47) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## 两本书，一组降雨记录
 
