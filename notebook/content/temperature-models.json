@@ -1,0 +1,181 @@
+{
+  "slug": "temperature-models",
+  "title": {
+    "zh": "提前六小时报气温，LSTM 能赢过持续法吗？",
+    "en": "Can an LSTM beat persistence six hours ahead?"
+  },
+  "summary": {
+    "zh": "南京附近 24 天的气温回算里，LSTM 平均少错了约 1 °C，却有 11 天输给了沿用当前气温的办法。我把 2 月 12 日和 19 日的预报放在一起，看看这 1 °C 是怎么来的。",
+    "en": "Over 24 days near Nanjing, an LSTM cut mean absolute error by about 1 °C. Yet it lost to persistence on 11 days. Two forecasts a week apart help explain the gap."
+  },
+  "category": "models",
+  "kind": "study",
+  "minutes": 6,
+  "date": "2026-12-16",
+  "tags": ["LSTM", "ERA5", "MAE", "持续法", "随机森林", "线性回归", "气温预报", "模型对比", "时间序列", "数据泄漏", "气象", "PyTorch", "Nanjing", "temperature", "persistence", "random forest", "linear regression", "time series", "leakage"],
+  "basis": {
+    "zh": "取 Open-Meteo 提供的 ERA5 逐小时 2 米气温，按北京时间截取 2023 年 1 月 1 日至 2024 年 2 月 24 日，共 10,080 个整点。请求坐标 32.06°N、118.80°E，返回网格中心 32.00°N、118.75°E，接口降尺度使用的海拔为 13 米。脚本用同一份再分析序列构造输入和参考值。训练固定随机种子 42，示例日期在查看误差后选择，用来解释结果。",
+    "en": "The source is hourly ERA5 2 m temperature from Open-Meteo, covering 10,080 hours from 1 January 2023 to 24 February 2024 in Beijing time. A request at 32.06°N, 118.80°E returned a grid centre at 32.00°N, 118.75°E with downscaling to 13 m. The script derives inputs and reference values from the same reanalysis series. The training seed was 42. I selected the two example dates after reviewing the errors to illustrate the results."
+  },
+  "sections": [
+    {
+      "id": "cooling",
+      "title": {
+        "zh": "降温那天，模型猜反了",
+        "en": "The model got the direction wrong"
+      },
+      "paragraphs": [
+        {
+          "zh": "上一篇笔记里有个让我想再算一次的时刻。2024 年 2 月 19 日上午十点，南京附近的气温是 14.6 °C。六小时后只剩 7.7 °C。持续法假设气温不变，报高了 6.9 °C。换一个能记住过去一天气温变化的模型，会好多少？",
+          "en": "One hour from the previous note stuck with me. At 10:00 on 19 February 2024, the temperature near Nanjing was 14.6 °C. Six hours later it was 7.7 °C. Persistence carries the latest value forward, so it overshot by 6.9 °C. Could a model that sees the previous day of temperatures do better?"
+        },
+        {
+          "zh": "长短期记忆网络（LSTM）给出的预报是 16.33 °C。它还在估计下午会升温，结果报高了 8.63 °C。这一小时，干脆沿用上午十点的气温更准。",
+          "en": "The long short-term memory network (LSTM) forecast 16.33 °C. It expected warming and overshot by 8.63 °C. For this hour, I would have done better by keeping the 10:00 temperature."
+        },
+        {
+          "zh": "这里用的是 ERA5 网格再分析气温。回算时假设每个整点立刻能拿到这个值。真实资料有发布延迟，下面的分数只反映这次历史回算的表现。",
+          "en": "The replay uses gridded ERA5 reanalysis and assumes each value is available immediately. Reanalysis has a publication delay. The scores describe this historical exercise only."
+        }
+      ],
+      "demo": {
+        "url": "../demos/temperature-lab/models/?day=19&model=lstm&hour=16",
+        "label": {
+          "zh": "查看 2 月 19 日 16:00 的预报和参考值",
+          "en": "Inspect the forecasts and reference at 16:00 on 19 February"
+        }
+      }
+    },
+    {
+      "id": "cutoff",
+      "title": {
+        "zh": "验证集为什么停在 17:00？",
+        "en": "Why stop validation at 17:00?"
+      },
+      "paragraphs": [
+        {
+          "zh": "我从第一条测试预报往前推。目标是 2 月 1 日 00:00，提前六小时，起报时刻就在 1 月 31 日 18:00。假如把整个一月都拿来选模型，连当晚 23:00 的气温都会参与选择。到起报时，还得再等五小时才知道那个数。",
+          "en": "Work backwards from the first test target, midnight on 1 February. Its forecast is issued at 18:00 on 31 January. If I use the whole of January to choose a model, the choice depends on the temperature at 23:00 that night. At issue time, that value is still five hours away."
+        },
+        {
+          "zh": "所以脚本在训练和验证结束处各留出六个整点，不拿它们作评分或拟合的目标。第一条测试预报仍可以把 18:00 的 7.3 °C 当成最新输入。一个数能不能用，要看它在这一步是输入，还是用来挑模型的答案。",
+          "en": "The script leaves six target hours out at the end of both training and validation. The first test forecast can still use 7.3 °C at 18:00 as its latest input. Whether a value is available depends on its role as an input or as an answer used to select the model."
+        }
+      ],
+      "bullets": [
+        {
+          "zh": "训练用 2023 年 1 月 2 日 05:00 至 12 月 31 日 17:00 的 8,725 个目标。年初的 29 个整点用来凑齐第一条预报所需的历史和提前量。",
+          "en": "Training uses 8,725 targets from 05:00 on 2 January through 17:00 on 31 December 2023. The first 29 hours allow for the history window and lead time."
+        },
+        {
+          "zh": "验证用 2024 年 1 月 1 日 00:00 至 31 日 17:00 的 738 个目标。LSTM 共训练 30 轮，第 22 轮的验证集上的平均绝对误差（MAE）最低，约 1.342 °C。",
+          "en": "Validation uses 738 targets from 00:00 on 1 January through 17:00 on 31 January 2024. Of 30 LSTM epochs, epoch 22 had the lowest validation mean absolute error (MAE), about 1.342 °C."
+        },
+        {
+          "zh": "测试覆盖 2 月 1 日至 24 日，五种方法共用 576 个目标。每过一小时往前滚动一次输入，模型参数保持不变。",
+          "en": "Testing covers 1–24 February. All five methods share 576 targets. The inputs advance one hour at a time while the fitted parameters stay fixed."
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "title": {
+        "zh": "三个模型学的都是温差",
+        "en": "Three models learn the change"
+      },
+      "paragraphs": [
+        {
+          "zh": "回到 19 日的例子。模型能看到 18 日 11:00 至 19 日 10:00 的 24 个整点。预报时，模型先估计六小时内会升温或降温多少，再把估计的温差加回 14.6 °C。到 16:00，才能算出这次的温差是 7.7 − 14.6 = −6.9 °C。这样看，持续法就相当于每次都猜温差为零。",
+          "en": "For the 19 February example, the input spans 24 hourly values from 11:00 on the 18th through 10:00 on the 19th. Each model predicts the six-hour change and adds it to 14.6 °C. Only at 16:00 can we calculate the reference change of 7.7 − 14.6 = −6.9 °C. Persistence always predicts zero change."
+        },
+        {
+          "zh": "线性回归和随机森林各读一行数据，包括 24 个气温值和起报小时的正弦、余弦两个数。这样编码，23 点和零点在钟面上挨着。LSTM 按时间先后逐个读入气温和对应的钟点。气温标准化只用训练输入计算均值和标准差。",
+          "en": "Linear regression and the random forest each receive 24 temperatures plus the sine and cosine of the issue hour. This clock encoding keeps 23:00 and midnight close together. The LSTM reads each temperature and its clock phase in sequence. Only the training inputs determine the mean and standard deviation used to scale temperature."
+        },
+        {
+          "zh": "把 576 次预报的绝对误差取平均，随机森林为 1.692 °C，LSTM 为 1.745 °C，线性回归为 1.806 °C。两条简单基线中，持续法为 2.798 °C，取昨天同一时刻为 3.193 °C。",
+          "en": "Across 576 targets, MAE was 1.692 °C for the random forest, 1.745 °C for the LSTM and 1.806 °C for linear regression. The two baselines scored 2.798 °C for persistence and 3.193 °C for the same hour yesterday."
+        }
+      ],
+      "demo": {
+        "url": "../demos/temperature-lab/models/?day=0&model=forest",
+        "label": {
+          "zh": "打开气温预报模型对比，查看 24 天的结果",
+          "en": "Compare the models over all 24 days"
+        }
+      }
+    },
+    {
+      "id": "days",
+      "title": {
+        "zh": "只赢了 13 天，平均怎么少错了 1 °C？",
+        "en": "How did 13 wins save a degree?"
+      },
+      "paragraphs": [
+        {
+          "zh": "往前翻一周，2 月 12 日早上八点只有 4.8 °C，下午两点升到 18.5 °C。沿用早上的温度会低估 13.7 °C，LSTM 报了 16.87 °C，只差 1.63 °C。光这一次就少错了约 12 °C。",
+          "en": "A week earlier, at 08:00 on 12 February, it was 4.8 °C. By 14:00 it had reached 18.5 °C. Persistence fell short by 13.7 °C. The LSTM forecast 16.87 °C, missing by just 1.63 °C. That one forecast cut the absolute error by about 12 °C."
+        },
+        {
+          "zh": "我按天算了一遍，用持续法的日 MAE 减去 LSTM 的日 MAE。LSTM 占优的 13 天，平均每天少错 2.70 °C。落后的 11 天，平均每天多错 0.89 °C。每一天都有 24 条预报，所以把每天的差值再取平均，就是整个测试期的差值，约 1.05 °C。",
+          "en": "For each day I subtracted the LSTM’s MAE from the persistence MAE. The LSTM saved an average of 2.70 °C on 13 days and lost an average of 0.89 °C on the other 11. Every day has 24 forecasts, so averaging those daily differences gives the overall reduction of about 1.05 °C."
+        }
+      ],
+      "demo": {
+        "url": "../demos/temperature-lab/models/?day=12&model=lstm&hour=14",
+        "label": {
+          "zh": "查看 2 月 12 日 14:00 的升温过程",
+          "en": "Explore the warming at 14:00 on 12 February"
+        }
+      }
+    },
+    {
+      "id": "recheck",
+      "title": {
+        "zh": "用逐小时预报复算",
+        "en": "Check the hourly predictions"
+      },
+      "paragraphs": [
+        {
+          "zh": "把文末的 predictions.json 保存到当前目录。下面的 Python 代码先核对 576 个时间戳，再分别统计 LSTM 胜出和落后时的平均差距。把代码里的 lstm 改成 forest 或 linear，可以用同一办法检验另两个模型。",
+          "en": "Save predictions.json from the sources below in your working directory. This Python snippet checks all 576 timestamps, then computes the average gain and loss on the two sets of days. Replace lstm with forest or linear to check the other models."
+        }
+      ],
+      "code": {
+        "language": "Python 3",
+        "text": "import json\nfrom datetime import datetime, timedelta\nfrom pathlib import Path\nfrom statistics import mean\n\nrows = json.loads(Path('predictions.json').read_bytes())['rows']\nstart = datetime(2024, 2, 1)\nassert len(rows) == 576\nfor i, row in enumerate(rows):\n    assert datetime.fromisoformat(row['time']) == start + timedelta(hours=i)\n\ndef mae(day, key):\n    return mean(abs(r[key] - r['actual']) for r in day)\n\ngaps = []\nfor i in range(0, len(rows), 24):\n    day = rows[i:i + 24]\n    gaps.append(mae(day, 'persistence') - mae(day, 'lstm'))\n\nfor sign in (1, -1):\n    group = [sign * x for x in gaps if sign * x > 0]\n    print('gain' if sign == 1 else 'loss', len(group), round(mean(group), 3))\nprint('overall', round(mean(gaps), 3))"
+      },
+      "callout": {
+        "zh": "如果下一步要关心大幅降温，我会先定好降温幅度和统计时段，再换一批没看过的日期检验。这里只看了一个地点、24 个冬日，邻近小时还共享大部分输入，不能把它们当成 576 次独立的天气过程。",
+        "en": "To study sharp cooling next, I would define the temperature drop and time window in advance, then test on fresh dates. This exercise covers one location and 24 winter days. Adjacent hours share most of their inputs, so these 576 targets cannot count as independent weather events."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "url": "../demos/temperature-lab/models/predictions.json",
+      "label": { "zh": "predictions.json · 逐小时预报、验证误差和训练版本", "en": "predictions.json · Hourly forecasts, validation errors and software versions" }
+    },
+    {
+      "url": "../demos/temperature-lab/models/series.json",
+      "label": { "zh": "series.json · 10,080 个整点的气温和原始请求参数", "en": "series.json · 10,080 hourly temperatures and the original request" }
+    },
+    {
+      "url": "https://github.com/GuHang2011/GuHang2011.github.io/blob/main/demos/temperature-lab/models/train.py",
+      "label": { "zh": "训练代码 · 数据切分、输入窗口和 LSTM 轮次选择", "en": "Training code · Data splits, input windows and LSTM epoch selection" }
+    },
+    {
+      "url": "https://open-meteo.com/",
+      "label": { "zh": "气温由 Open-Meteo 提供，本次截取时段、训练模型并计算误差", "en": "Weather data by Open-Meteo. This exercise selects a time interval, fits models and computes errors." }
+    },
+    {
+      "url": "https://doi.org/10.24381/cds.adbb2d47",
+      "label": { "zh": "C3S / ECMWF · Hersbach 等，ERA5 逐小时单层再分析资料", "en": "C3S / ECMWF · Hersbach et al., ERA5 hourly data on single levels" }
+    },
+    {
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "label": { "zh": "数据许可 CC BY 4.0", "en": "Data licence CC BY 4.0" }
+    }
+  ],
+  "related": ["temperature-baselines", "spatiotemporal-validation", "energy-forecast-baselines"]
+}

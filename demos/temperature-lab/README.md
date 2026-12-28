@@ -1,5 +1,7 @@
 # 气温预报基线实验 · Temperature forecast baselines
 
+[进阶实验 · 比较五种预报方法 / Compare five methods](models/README.md)
+
 [打开 2 月 23 日 15 时的例子 / Open the example](https://guhang2011.github.io/demos/temperature-lab/?h=6&day=5&hour=15) · [学习笔记 / Walkthrough](https://guhang2011.github.io/notebook/temperature-baselines.html) · [数据 / Data](data.json)
 
 在南京附近，提前 6 小时估计 2024 年 2 月 23 日 15 时的气温。9 时气温为 −2.2 °C，昨天 15 时为 −1.7 °C，目标时刻的再分析参考值为 0.3 °C。沿用这两个历史值，误差分别为 −2.5 °C 和 −2.0 °C。把当天 24 个小时放在一起看，哪种方法更准？

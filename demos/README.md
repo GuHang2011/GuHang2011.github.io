@@ -4,7 +4,7 @@ Small, newly written experiments based on themes found in local study and teachi
 
 | Experiment | Online | Code and Notes |
 | --- | --- | --- |
-| 气温预报基线实验 · Temperature forecast baselines | [Compare hourly errors](https://guhang2011.github.io/demos/temperature-lab/) | [Data and reproduction](temperature-lab/README.md) · [Note](../notebook/temperature-baselines.html) |
+| 气温预报基线实验 · Temperature forecast baselines | [Compare hourly errors](https://guhang2011.github.io/demos/temperature-lab/) · [Five methods](https://guhang2011.github.io/demos/temperature-lab/models/) | [Data and reproduction](temperature-lab/README.md) · [Note](../notebook/temperature-baselines.html) |
 | Agent draft review | [Review a draft](https://guhang2011.github.io/demos/agent-workbench/) | [Workflow and tests](agent-workbench/README.md) |
 | MeteoFormer weather workspace | [Synthetic snapshot](https://guhang2011.github.io/meteoformer-weather-system/) | [Source and setup](https://github.com/GuHang2011/meteoformer-weather-system) |
 | React typed workflow board | [Workflow board](https://guhang2011.github.io/demos/react-workflow/) | [React source and state notes](react-workflow/README.md) |

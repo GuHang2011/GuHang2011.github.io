@@ -2,9 +2,17 @@
 
 [个人主页](https://guhang2011.github.io/) · [项目与演示](https://guhang2011.github.io/projects.html) · [学习笔记](https://guhang2011.github.io/notebook/) · [简历](https://guhang2011.github.io/research/cv.html)
 
-这里整理我的前端与应用开发项目、教学案例和研究记录。先从首页的作物巡检、辅导员协作和配置化表单看起；项目目录收录 17 个项目入口，笔记集有 57 篇中英双语文章。
+这里整理我的前端与应用开发项目、教学案例和研究记录。先从首页的作物巡检、辅导员协作和配置化表单看起；项目目录收录 17 个项目入口，笔记集有 58 篇中英双语文章。
 
-This repository contains my engineering portfolio, project demonstrations and bilingual study notes. The homepage starts with crop inspection, campus collaboration and configurable forms. The directory includes 17 projects; the notebook contains 57 articles.
+This repository contains my engineering portfolio, project demonstrations and bilingual study notes. The homepage starts with crop inspection, campus collaboration and configurable forms. The directory includes 17 projects; the notebook contains 58 articles.
+
+## 提前六小时报气温 · Comparing five methods
+
+[逐日对比](https://guhang2011.github.io/demos/temperature-lab/models/) · [训练代码与复算](demos/temperature-lab/models/) · [LSTM 实验笔记](https://guhang2011.github.io/notebook/temperature-models.html)
+
+2024 年 2 月 1–24 日，随机森林在南京附近 576 次回算中平均绝对误差最低（1.692 °C），但按天计算仍有 11 天输给持续法。点开 [2 月 15 日上午十点](https://guhang2011.github.io/demos/temperature-lab/models/?model=forest&day=15&hour=10)，可以看到它高估了 16.78 °C。
+
+Compare two baselines, linear regression, random forest and a small LSTM on the same hourly targets. The page replays saved predictions from one ERA5 grid location. [Data and scope](demos/temperature-lab/models/README.md).
 
 ## 气温预报基线实验 · Temperature forecast baselines
 
