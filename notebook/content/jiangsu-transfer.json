@@ -1,0 +1,218 @@
+{
+  "slug": "jiangsu-transfer",
+  "title": {
+    "zh": "南京训练的气温模型，换座城市还准吗？",
+    "en": "Can a temperature model trained near Nanjing work in other cities?"
+  },
+  "summary": {
+    "zh": "同一个随机森林拿到江苏另外 12 个地点试了 24 天，平均绝对误差都比持续法低。单看 2 月 15 日，它却在 9 个地点输了。我先把南京和徐州的时钟都拨到上午十点。",
+    "en": "Over 24 days, a random forest trained near Nanjing beat persistence at all 12 other sites in Jiangsu. On 15 February it lost at nine of them. Start with the 10 am forecasts for Nanjing and Xuzhou."
+  },
+  "category": "models",
+  "kind": "study",
+  "minutes": 6,
+  "date": "2026-12-16",
+  "tags": [
+    "ERA5",
+    "随机森林",
+    "跨城验证",
+    "江苏",
+    "气温回算",
+    "模型迁移",
+    "空间泛化",
+    "MAE",
+    "持续法",
+    "气象",
+    "徐州",
+    "无锡",
+    "连云港",
+    "Jiangsu",
+    "Nanjing",
+    "Xuzhou",
+    "temperature forecast",
+    "random forest",
+    "transfer",
+    "spatial validation",
+    "persistence"
+  ],
+  "basis": {
+    "zh": "气温来自 Open-Meteo 提供的 ERA5 逐小时 2 米再分析资料。江苏 13 个地级市各取一处附近网格，每处截取 2024 年 1 月 30 日至 2 月 24 日的 624 个整点。前 48 小时提供历史，后 576 小时用于检验。本文按北京时间计算，在查看误差后选取 2 月 15 日举例。",
+    "en": "The source is hourly ERA5 2 m reanalysis from Open-Meteo. I used one grid location near each of 13 prefecture-level cities in Jiangsu, with 624 hours per site from 30 January to 24 February 2024. The first 48 hours supply history and the next 576 are scored. Times are UTC+8. I chose 15 February after inspecting the errors."
+  },
+  "sections": [
+    {
+      "id": "same-hour",
+      "title": {
+        "zh": "同一天上午十点，南京在降温，徐州在升温",
+        "en": "Cooling near Nanjing, warming near Xuzhou"
+      },
+      "paragraphs": [
+        {
+          "zh": "2024 年 2 月 15 日凌晨四点，南京附近气温是 12.3 °C。随机森林把上午十点的气温报到 21.38 °C。等到十点，再分析资料给出的参考值只有 4.6 °C。它把降温猜成了升温，报高了 16.78 °C。",
+          "en": "At 04:00 on 15 February 2024, the temperature near Nanjing was 12.3 °C. The random forest predicted 21.38 °C for 10:00. The reanalysis reference at 10:00 was just 4.6 °C. The model expected warming during a drop and overshot by 16.78 °C."
+        },
+        {
+          "zh": "换到徐州附近，同样的六小时里，气温从 4.3 °C 升到 6.7 °C。模型猜对了方向，却报到 15.72 °C，高了 9.02 °C。要是直接沿用凌晨四点的气温，也就是用持续法，只会低估 2.4 °C。",
+          "en": "Near Xuzhou the temperature rose from 4.3 °C to 6.7 °C over the same six hours. The model got the direction right but predicted 15.72 °C, an overshoot of 9.02 °C. Persistence, which simply keeps the 04:00 value, would have missed low by just 2.4 °C."
+        }
+      ],
+      "demo": {
+        "url": "../demos/temperature-lab/jiangsu/?city=xuzhou&day=15&hour=10",
+        "label": {
+          "zh": "查看徐州 2 月 15 日 10:00，再切到南京",
+          "en": "Inspect Xuzhou at 10:00 on 15 February, then switch to Nanjing"
+        }
+      }
+    },
+    {
+      "id": "inputs",
+      "title": {
+        "zh": "换城市时，哪些数跟着换？",
+        "en": "What changes when I switch cities?"
+      },
+      "paragraphs": [
+        {
+          "zh": "在徐州做这条预报，我交给模型的是徐州附近从 14 日 05:00 到 15 日 04:00 的 24 个逐小时气温，再加上起报小时的正弦和余弦。模型估计未来六小时的温差，把结果加到当地凌晨四点的 4.3 °C 上。",
+          "en": "For that forecast I fed the model 24 hourly temperatures near Xuzhou, from 05:00 on the 14th through 04:00 on the 15th, plus the sine and cosine of the issue hour. It predicted a six-hour change, which I added to the local 04:00 temperature of 4.3 °C."
+        },
+        {
+          "zh": "随机森林只用南京附近 2023 年的 8,725 组样本拟合一次。切到徐州时，100 棵树不变，标准化气温用的均值和标准差也沿用南京训练期的数值。",
+          "en": "I fitted the forest once on 8,725 examples from 2023 near Nanjing. For Xuzhou I kept the same 100 trees and used the original Nanjing training mean and standard deviation to scale temperatures."
+        },
+        {
+          "zh": "这次先用南京做校验。把 2 月 1 日至 24 日的 576 个整点逐一对齐，预报值与上次实验保留到小数点后六位的记录全部一致。所以，检验跨城表现时，我把南京单列，只统计其余 12 处。",
+          "en": "I first checked all 576 target hours from 1 to 24 February near Nanjing. Every forecast matched the previous run at the six decimal places saved. I kept Nanjing as a check and used the other 12 locations to assess transfer."
+        }
+      ],
+      "demo": {
+        "url": "../demos/temperature-lab/jiangsu/?city=nanjing&day=15&hour=10",
+        "label": {
+          "zh": "核对南京 2 月 15 日 10:00 的预报",
+          "en": "Check the Nanjing forecast at 10:00 on 15 February"
+        }
+      }
+    },
+    {
+      "id": "scales",
+      "title": {
+        "zh": "把这一个小时换成一整天",
+        "en": "From one hour to a whole day"
+      },
+      "paragraphs": [
+        {
+          "zh": "回到徐州。把 15 日每个整点的预报值减去参考值，取绝对值再求平均，得到当天的平均绝对误差（MAE）。随机森林是 3.808 °C，持续法是 4.642 °C。尽管上午十点错得厉害，随机森林算下来一天平均还能少错 0.834 °C。",
+          "en": "Back in Xuzhou, I took the absolute difference between forecast and reference for every hour on the 15th and averaged the 24 values. The resulting mean absolute error (MAE) was 3.808 °C for the forest and 4.642 °C for persistence. Despite the 10:00 miss, the forest saved 0.834 °C on average that day."
+        },
+        {
+          "zh": "把同一天的计算做满 12 处，随机森林只在徐州、连云港、宿迁附近赢了持续法。把时间拉长到 24 天，12 处的结果又变了，每一处都是随机森林的 MAE 更低。各地点等权平均后，随机森林为 1.650 °C，持续法为 2.640 °C。",
+          "en": "Across the 12 sites on that day, only Xuzhou, Lianyungang and Suqian had lower MAE with the forest. Over all 24 days it had lower MAE at every site. With equal weight per site, MAE averaged 1.650 °C for the forest and 2.640 °C for persistence."
+        }
+      ]
+    },
+    {
+      "id": "ranking",
+      "title": {
+        "zh": "无锡和连云港，谁排第一？",
+        "en": "Wuxi or Lianyungang?"
+      },
+      "paragraphs": [
+        {
+          "zh": "按模型本身的 MAE 排，无锡附近最低，只有 1.553 °C。再看这里的持续法，误差也只有 1.920 °C。用上模型，平均少错了 0.367 °C。",
+          "en": "The forest had its lowest MAE near Wuxi at 1.553 °C. Persistence also did well there at 1.920 °C. Switching to the forest reduced MAE by 0.367 °C."
+        },
+        {
+          "zh": "连云港附近，模型的 MAE 是 1.642 °C，比无锡高一点。但当地持续法的 MAE 达到 3.177 °C，换成模型少错了 1.535 °C，在 12 处里改善最多。以后再看城市排行榜，我会先看表头写的是误差，还是比原办法少错了多少。",
+          "en": "Near Lianyungang the forest scored 1.642 °C, a little higher than in Wuxi. Local persistence scored 3.177 °C. The reduction of 1.535 °C was the largest among the 12 sites. When reading a city ranking, I now check whether the column reports error or the reduction from the local baseline."
+        }
+      ],
+      "demo": {
+        "url": "../demos/temperature-lab/jiangsu/?city=lianyungang&day=0&hour=346",
+        "label": {
+          "zh": "查看连云港完整 24 天，再对照无锡",
+          "en": "Compare all 24 days at Lianyungang and Wuxi"
+        }
+      }
+    },
+    {
+      "id": "recheck",
+      "title": {
+        "zh": "两份文件，两个下标",
+        "en": "Two files, two offsets"
+      },
+      "paragraphs": [
+        {
+          "zh": "把文末的 grids.json 和 forecasts.json 放进同一个目录。气温序列从 1 月 30 日零点开始，预报的第一个目标时刻是 2 月 1 日零点，中间差 48 小时。因此第 i 条预报对应气温序列的第 i+48 项，提前六小时起报用第 i+42 项。下标都从零开始。",
+          "en": "Save grids.json and forecasts.json in the same directory. Temperatures begin at midnight on 30 January. The first target is midnight on 1 February, 48 hours later. With zero-based indexing, forecast i uses temperature i+48 as its reference and i+42 as its six-hour persistence forecast."
+        },
+        {
+          "zh": "运行后，第一行是 15 日，第二行是全部 24 天。每行依次给出时段、随机森林胜出的地点数、随机森林与持续法的平均 MAE。",
+          "en": "Run the snippet for the 15th and for all 24 days. Each line reports the period, the number of sites where the forest won, then the average MAEs for the forest and persistence."
+        }
+      ],
+      "code": {
+        "language": "Python 3",
+        "text": "import json\nfrom pathlib import Path\nfrom statistics import mean\n\nsites = json.loads(Path('grids.json').read_bytes())['cities']\npred = json.loads(Path('forecasts.json').read_bytes())['forecasts']\nfor day in (15, 0):\n    hours = range(336, 360) if day == 15 else range(576)\n    pairs = []\n    for site in sites:\n        key = site['id']\n        if key == 'nanjing':\n            continue\n        t, f = site['temperatures'], pred[key]\n        assert len(t) == 624 and len(f) == 576\n        forest = mean(abs(f[i] - t[i+48]) for i in hours)\n        keep = mean(abs(t[i+42] - t[i+48]) for i in hours)\n        pairs.append((forest, keep))\n    assert len(pairs) == 12\n    wins = sum(a < b for a, b in pairs)\n    print(day or 'all', wins, *[f'{mean(c):.3f}' for c in zip(*pairs)])"
+      },
+      "callout": {
+        "zh": "每个城市只取一处网格，整点气温按立即可用处理。相邻城市可能经历同一次降温，逐小时预报也共享输入。要判断跨城使用损失了多少精度，还得在当地重训一套模型，用相同的目标时刻比较。实际业务还要考虑资料发布延迟，并在其他季节复测。",
+        "en": "Each city contributes one grid location, with zero reporting delay assumed. Nearby sites may share a cold spell and successive forecasts share inputs. To measure any loss from using a transferred model, I would retrain locally and score both models on the same targets. Operational evaluation would also need realistic data delays and other seasons."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "url": "../demos/temperature-lab/jiangsu/grids.json",
+      "label": {
+        "zh": "grids.json · 13 处逐小时气温、网格坐标和请求链接",
+        "en": "grids.json · Temperatures, grid coordinates and source requests for all 13 sites"
+      }
+    },
+    {
+      "url": "../demos/temperature-lab/jiangsu/forecasts.json",
+      "label": {
+        "zh": "forecasts.json · 各地点 576 条预报与运行参数",
+        "en": "forecasts.json · 576 forecasts per location and run settings"
+      }
+    },
+    {
+      "url": "https://github.com/GuHang2011/GuHang2011.github.io/blob/main/demos/temperature-lab/jiangsu/transfer.py",
+      "label": {
+        "zh": "transfer.py · 在南京拟合随机森林并逐地点预测",
+        "en": "transfer.py · Fit the Nanjing forest and apply it at each site"
+      }
+    },
+    {
+      "url": "../demos/temperature-lab/models/predictions.json",
+      "label": {
+        "zh": "南京单点实验的预报记录",
+        "en": "Saved predictions from the Nanjing experiment"
+      }
+    },
+    {
+      "url": "https://open-meteo.com/",
+      "label": {
+        "zh": "气温由 Open-Meteo 提供，本次选取地点和时段，另行计算预报与误差",
+        "en": "Weather data by Open-Meteo. This exercise selects locations and dates and computes forecasts and errors."
+      }
+    },
+    {
+      "url": "https://doi.org/10.24381/cds.adbb2d47",
+      "label": {
+        "zh": "C3S / ECMWF · Hersbach 等，ERA5 逐小时单层再分析资料",
+        "en": "C3S / ECMWF · Hersbach et al., ERA5 hourly data on single levels"
+      }
+    },
+    {
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "label": {
+        "zh": "气象数据许可 CC BY 4.0",
+        "en": "Weather data licence CC BY 4.0"
+      }
+    }
+  ],
+  "related": [
+    "temperature-models",
+    "temperature-baselines",
+    "spatiotemporal-validation"
+  ]
+}

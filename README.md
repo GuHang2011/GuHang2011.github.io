@@ -2,9 +2,17 @@
 
 [个人主页](https://guhang2011.github.io/) · [项目与演示](https://guhang2011.github.io/projects.html) · [学习笔记](https://guhang2011.github.io/notebook/) · [简历](https://guhang2011.github.io/research/cv.html)
 
-这里整理我的前端与应用开发项目、教学案例和研究记录。先从首页的作物巡检、辅导员协作和配置化表单看起；项目目录收录 17 个项目入口，笔记集有 58 篇中英双语文章。
+这里整理我的前端与应用开发项目、教学案例和研究记录。先从首页的作物巡检、辅导员协作和配置化表单看起；项目目录收录 17 个项目入口，笔记集有 59 篇中英双语文章。
 
-This repository contains my engineering portfolio, project demonstrations and bilingual study notes. The homepage starts with crop inspection, campus collaboration and configurable forms. The directory includes 17 projects; the notebook contains 58 articles.
+This repository contains my engineering portfolio, project demonstrations and bilingual study notes. The homepage starts with crop inspection, campus collaboration and configurable forms. The directory includes 17 projects; the notebook contains 59 articles.
+
+## 江苏 13 城气温回算 · One model, thirteen grid points
+
+[查看逐小时偏差](https://guhang2011.github.io/demos/temperature-lab/jiangsu/) · [模型迁移笔记](https://guhang2011.github.io/notebook/jiangsu-transfer.html) · [代码与复算](demos/temperature-lab/jiangsu/)
+
+将南京训练的随机森林固定下来，在另外 12 处网格用当地气温回算。看全部 24 天，模型在 12 处的平均绝对误差均低于持续法。只看 2 月 15 日，只有 3 处仍然占优。
+
+A Nanjing-trained forest was applied without refitting at 12 more locations. It beat persistence on MAE at all 12 over the 24-day window, but only three on 15 February. [Weather data by Open-Meteo](https://open-meteo.com/) · [ERA5](https://doi.org/10.24381/cds.adbb2d47) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## 提前六小时报气温 · Comparing five methods
 

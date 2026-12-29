@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN" data-title-zh="江苏 13 城气温回算 · 顾航" data-title-en="Jiangsu temperature replay · Hang Gu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>江苏 13 城气温回算 · 顾航</title>
+  <meta name="description" content="将南京训练的随机森林应用于江苏另外 12 处网格，逐小时回看 2024 年 2 月提前六小时的气温预报。">
+  <link rel="canonical" href="https://guhang2011.github.io/demos/temperature-lab/jiangsu/">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../fonts.css">
+  <link rel="stylesheet" href="../lab.css">
+  <link rel="stylesheet" href="replay.css">
+  <script src="../../../reader.js?v=reader-v4" defer></script>
+  <script src="../../../academic.js?v=reader-v4" defer></script>
+  <script type="module" src="replay.mjs"></script>
+</head>
+<body>
+  <header><nav class="wrap">
+    <a class="brand" href="../../../#home-lab">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1256c5"/><path d="M4 21l7-7 5 5 10-11M4 26l7-6 5 4 10-9" stroke="white" stroke-width="2" fill="none"/></svg>
+      <span data-zh="顾航" data-en="Hang Gu">顾航</span>
+    </a>
+    <a href="../models/" class="directory" data-zh="南京实验" data-en="Nanjing lab">南京实验</a>
+    <a href="../../../notebook/jiangsu-transfer.html" data-zh="实验笔记" data-en="Field notes">实验笔记</a>
+    <div class="settings">
+      <select data-directory-theme aria-label="外观" data-zh-label="外观" data-en-label="Appearance">
+        <option value="system" data-zh="自动" data-en="Auto">自动</option><option value="light" data-zh="浅色" data-en="Light">浅色</option><option value="dark" data-zh="深色" data-en="Dark">深色</option>
+      </select>
+      <button data-language="zh" lang="zh-CN" aria-label="中文">中</button>
+      <button data-language="en" lang="en" aria-label="English">EN</button>
+    </div>
+  </nav></header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <p class="eyebrow" data-zh="2024 年 2 月　/　提前 6 小时　/　ERA5" data-en="FEB 2024　/　6 H LEAD　/　ERA5">2024 年 2 月　/　提前 6 小时　/　ERA5</p>
+        <h1 data-zh="江苏 13 城气温回算" data-en="Jiangsu temperature replay">江苏 13 城气温回算</h1>
+      </div>
+      <p class="lead" data-zh="把南京训练的随机森林用到另外 12 座城市。2 月 15 日上午，模型几乎同时高估了各地的气温。换一天看看，偏差还会这么集中吗？" data-en="A random forest trained near Nanjing overestimated temperatures across Jiangsu on the morning of 15 February. Did the errors line up like this on other days?">把南京训练的随机森林用到另外 12 座城市。2 月 15 日上午，模型几乎同时高估了各地的气温。换一天看看，偏差还会这么集中吗？</p>
+    </div>
+    <p id="loading" role="status"><span data-zh="正在载入逐小时气温…" data-en="Loading hourly temperatures…">正在载入逐小时气温…</span></p>
+    <p id="error" role="alert" hidden><span data-zh="气温记录未能载入。" data-en="Could not load temperatures.">气温记录未能载入。</span> <button id="retry" data-zh="重新加载" data-en="Try again">重新加载</button></p>
+    <noscript><a href="../../../notebook/jiangsu-transfer.html">查看实验记录 · Read the results</a></noscript>
+    <div id="replay" hidden>
+      <div class="toolbar">
+        <label><span data-zh="验证日期" data-en="Target date">验证日期</span>
+          <select id="day"><option value="0" data-zh="全部 24 天" data-en="All 24 days">全部 24 天</option><option value="1" data-zh="2 月 1 日" data-en="1 Feb">2 月 1 日</option><option value="2" data-zh="2 月 2 日" data-en="2 Feb">2 月 2 日</option><option value="3" data-zh="2 月 3 日" data-en="3 Feb">2 月 3 日</option><option value="4" data-zh="2 月 4 日" data-en="4 Feb">2 月 4 日</option><option value="5" data-zh="2 月 5 日" data-en="5 Feb">2 月 5 日</option><option value="6" data-zh="2 月 6 日" data-en="6 Feb">2 月 6 日</option><option value="7" data-zh="2 月 7 日" data-en="7 Feb">2 月 7 日</option><option value="8" data-zh="2 月 8 日" data-en="8 Feb">2 月 8 日</option><option value="9" data-zh="2 月 9 日" data-en="9 Feb">2 月 9 日</option><option value="10" data-zh="2 月 10 日" data-en="10 Feb">2 月 10 日</option><option value="11" data-zh="2 月 11 日" data-en="11 Feb">2 月 11 日</option><option value="12" data-zh="2 月 12 日" data-en="12 Feb">2 月 12 日</option><option value="13" data-zh="2 月 13 日" data-en="13 Feb">2 月 13 日</option><option value="14" data-zh="2 月 14 日" data-en="14 Feb">2 月 14 日</option><option value="15" data-zh="2 月 15 日" data-en="15 Feb">2 月 15 日</option><option value="16" data-zh="2 月 16 日" data-en="16 Feb">2 月 16 日</option><option value="17" data-zh="2 月 17 日" data-en="17 Feb">2 月 17 日</option><option value="18" data-zh="2 月 18 日" data-en="18 Feb">2 月 18 日</option><option value="19" data-zh="2 月 19 日" data-en="19 Feb">2 月 19 日</option><option value="20" data-zh="2 月 20 日" data-en="20 Feb">2 月 20 日</option><option value="21" data-zh="2 月 21 日" data-en="21 Feb">2 月 21 日</option><option value="22" data-zh="2 月 22 日" data-en="22 Feb">2 月 22 日</option><option value="23" data-zh="2 月 23 日" data-en="23 Feb">2 月 23 日</option><option value="24" data-zh="2 月 24 日" data-en="24 Feb">2 月 24 日</option></select>
+        </label>
+        <div class="quick"><button data-date="15" data-zh="降温日 2/15" data-en="15 Feb">降温日 2/15</button><button data-date="19" data-zh="降温日 2/19" data-en="19 Feb">降温日 2/19</button><button data-date="0" data-zh="全部时段" data-en="All days">全部时段</button></div>
+        <button id="csv" data-zh="导出 CSV ↓" data-en="Export CSV ↓">导出 CSV ↓</button>
+      </div>
+      <div class="panels">
+        <section class="overview" aria-labelledby="matrix-title">
+          <div class="head"><h2 id="matrix-title"></h2><div class="legend"><span data-zh="偏冷" data-en="Cool">偏冷</span><span class="ramp" aria-hidden="true"></span><span data-zh="偏暖" data-en="Warm">偏暖</span></div></div>
+          <p id="guide"></p>
+          <div id="current" aria-live="polite"></div>
+          <div class="axis" aria-hidden="true"><span data-zh="城市" data-en="City">城市</span><div id="ticks"></div><span>MAE</span></div>
+          <div id="matrix" role="group" aria-labelledby="matrix-title"></div>
+          <p id="caption"></p>
+        </section>
+        <section class="detail" aria-labelledby="title">
+          <div class="head"><h2 id="title"></h2><button id="peak" data-zh="定位最大偏差" data-en="Largest miss">定位最大偏差</button></div>
+          <div id="legend">
+            <span class="reference"><i></i><span data-zh="参考气温" data-en="ERA5">参考气温</span></span>
+            <span class="forest"><i></i><span data-zh="随机森林" data-en="Forest">随机森林</span></span>
+            <span class="persistence"><i></i><span data-zh="持续法" data-en="Persistence">持续法</span></span>
+          </div>
+          <div id="graph" role="img" aria-labelledby="title chart-desc"></div>
+          <p id="chart-desc" class="sr"><span data-zh="三条曲线的单位为摄氏度。使用时间滑块按小时读取数值。" data-en="Hourly values in degrees Celsius are available on the slider.">三条曲线的单位为摄氏度。使用时间滑块按小时读取数值。</span></p>
+          <p id="fallback" hidden><span data-zh="图表未载入，可拖动滑块读取数据。" data-en="Chart unavailable. Use the slider below for the hourly values.">图表未载入，可拖动滑块读取数据。</span></p>
+          <div class="scrub"><label for="hour"><span data-zh="北京时间" data-en="UTC+8">北京时间</span> <strong id="time"></strong></label><input id="hour" min="0" max="23" type="range" value="10"></div>
+          <p id="point"></p>
+          <div class="head verdict"><strong id="mae"></strong><span id="n"></span></div>
+          <p id="local"></p>
+        </section>
+      </div>
+      <section class="summary" aria-labelledby="holdout">
+        <div><h2 id="holdout"></h2><p id="report" role="status"></p></div>
+        <a href="../../../notebook/jiangsu-transfer.html" class="read" data-zh="读实验笔记 →" data-en="Read the study →">读实验笔记 →</a>
+      </section>
+    </div>
+    <footer>
+      <p><span data-zh="数据来自" data-en="Weather data by">数据来自</span> <a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://doi.org/10.24381/cds.adbb2d47">ERA5 (C3S / ECMWF)</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+      <p data-zh="每城取市区附近一处网格的 2 米气温。南京 2023 年的数据用于训练，其余城市不再拟合。模型用当地过去 24 小时气温和起报钟点估计六小时温差。持续法直接沿用六小时前的气温。" data-en="Each city is represented by one nearby grid point. The forest trained on 2023 Nanjing data uses the latest 24 local hourly temperatures and issue hour without refitting. Persistence copies the temperature six hours earlier.">每城取市区附近一处网格的 2 米气温。南京 2023 年的数据用于训练，其余城市不再拟合。模型用当地过去 24 小时气温和起报钟点估计六小时温差。持续法直接沿用六小时前的气温。</p>
+      <p data-zh="本页截取再分析资料并计算预报与误差，假设数据在起报时立即可用。结果仅适用于这段历史样本，不能代表全市气温或实时预报准确率。" data-en="These retrospective forecasts assume immediate access to reanalysis. Results describe this sample only. They cannot establish citywide conditions or operational accuracy.">本页截取再分析资料并计算预报与误差，假设数据在起报时立即可用。结果仅适用于这段历史样本，不能代表全市气温或实时预报准确率。</p>
+      <div class="links">
+        <a href="../models/" data-zh="南京五种方法对比" data-en="Nanjing comparison">南京五种方法对比</a><a href="grids.json" data-zh="网格与气温" data-en="Grid inputs">网格与气温</a><a href="forecasts.json" data-zh="逐小时结果" data-en="Predictions">逐小时结果</a><a href="https://github.com/GuHang2011/GuHang2011.github.io/tree/main/demos/temperature-lab/jiangsu" data-zh="代码与复算" data-en="Reproduce">代码与复算</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

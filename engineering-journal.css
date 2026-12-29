@@ -217,7 +217,7 @@ html[lang^=zh] .folio-home .intro-bio {word-break:keep-all;overflow-wrap:anywher
  :root:not([data-reader-motion=reduce]) .book-intro:hover .book-print {transform:translateY(-3px) rotate(-3deg)}
 }
 
-/* Temperature study. Bar lengths share a zero origin and 3.5 °C scale. */
+/* Temperature study. Six rows from the same 13-grid replay. */
 .folio-home .temperature-feature {
  display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(24px,4vw,60px);
  margin:0 0 32px;padding:clamp(22px,3vw,38px);background:var(--blue-paper);color:var(--ink);
@@ -243,18 +243,23 @@ html[lang^=zh] .folio-home .intro-bio {word-break:keep-all;overflow-wrap:anywher
  .folio-home .temp-links {gap:5px 14px;font-size:15px;margin-top:12px}
 }
 
-.folio-home .model-chart .scale {color:var(--muted);font-size:14px;font-weight:600;margin:0 0 10px}
-.folio-home .model-row {display:grid;grid-template-columns:8.4em minmax(0,1fr) 3em;align-items:center;gap:12px;padding:4px 0;font-size:15px;line-height:1.5}
-.folio-home:lang(zh) .model-row {grid-template-columns:4.2em minmax(0,1fr) 3em}
-.folio-home .model-row strong {text-align:right;font-variant-numeric:tabular-nums}
-.folio-home .rail {height:10px;background:var(--line)}
-.folio-home .rail span {display:block;height:100%;background:var(--accent)}
-.folio-home .rule .rail span {background:var(--marine)}
-.folio-home .model-chart figcaption {margin-top:14px;text-align:left}
+
+.folio-home .city-chart {--warm:#b04118;--cool:#1256b0;--zero:#e2eaf1}
+:root[data-reader-theme=dark] .folio-home .city-chart {--warm:#ff9260;--cool:#70b7ff;--zero:#263959}
+.folio-home .city-chart .scale {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px;gap:6px;color:var(--ink);font-weight:600;margin-bottom:9px}
+.folio-home .city-chart .scale i {display:inline-block;vertical-align:middle;width:64px;height:10px;background:linear-gradient(to right,var(--cool),var(--zero),var(--warm))}
+.folio-home .city-row {display:grid;grid-template-columns:6.2em minmax(0,1fr);align-items:center;gap:8px;font-size:14px;line-height:1.55;color:var(--ink);margin-bottom:3px}
+.folio-home:lang(zh) .city-row {grid-template-columns:3.2em minmax(0,1fr)}
+.folio-home .squares {display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;height:19px}
+.folio-home .squares i {border-radius:2px;background:color-mix(in srgb,var(--cool) var(--level),var(--zero))}
+.folio-home .squares i.hot {background:color-mix(in srgb,var(--warm) var(--level),var(--zero))}
+.folio-home .time-labels {display:grid;grid-template-columns:repeat(4,1fr);color:var(--muted);font-size:13px}
+.folio-home .city-chart figcaption {margin-top:8px;text-align:left}
+.folio-home .city-chart figcaption a {white-space:nowrap}
 @media(max-width:520px){
- .folio-home .model-row {font-size:14px;gap:7px;padding-right:clamp(0px,calc(68px - 9vw),40px)}
- .folio-home .model-chart .scale {font-size:13px}
-}
-@media(max-width:370px){
- .folio-home:lang(en) .model-row {grid-template-columns:6em minmax(0,1fr) 3em}
+ .folio-home .city-row {font-size:13px;gap:4px}
+ .folio-home .squares {gap:1px;height:18px}
+ .folio-home .city-chart .scale {font-size:13px}
+ .folio-home .city-chart .scale i {width:39px}
+ .folio-home .city-chart figcaption {padding-right:30px}
 }

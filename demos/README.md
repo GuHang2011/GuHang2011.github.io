@@ -4,6 +4,7 @@ Small, newly written experiments based on themes found in local study and teachi
 
 | Experiment | Online | Code and Notes |
 | --- | --- | --- |
+| 江苏 13 城气温回算 · Jiangsu temperature replay | [Replay](https://guhang2011.github.io/demos/temperature-lab/jiangsu/) | [Code and verification](temperature-lab/jiangsu/README.md) · [Note](../notebook/jiangsu-transfer.html) |
 | 气温预报基线实验 · Temperature forecast baselines | [Compare hourly errors](https://guhang2011.github.io/demos/temperature-lab/) · [Five methods](https://guhang2011.github.io/demos/temperature-lab/models/) | [Data and reproduction](temperature-lab/README.md) · [Note](../notebook/temperature-baselines.html) |
 | Agent draft review | [Review a draft](https://guhang2011.github.io/demos/agent-workbench/) | [Workflow and tests](agent-workbench/README.md) |
 | MeteoFormer weather workspace | [Synthetic snapshot](https://guhang2011.github.io/meteoformer-weather-system/) | [Source and setup](https://github.com/GuHang2011/meteoformer-weather-system) |
