@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Frontend" data-zh="前端交互">Frontend</span><time datetime="2026-10-31">2026.10.31</time><span data-en="6 min read" data-zh="约 6 分钟">6 min read</span></div>
 <h1 data-en="Photo upload queues: retries and account changes" data-zh="照片上传队列：失败重试与账号切换怎么处理">Photo upload queues: retries and account changes</h1><p class="article-deck" data-en="Separate selected files from ready media, follow the four upload states and handle callbacks that arrive after ownership changes." data-zh="读懂 waiting、uploading、done、failed 四种状态，区分已选择与可提交，并处理迟到的上传回调。">Separate selected files from ready media, follow the four upload states and handle callbacks that arrive after ownership changes.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#states"><span data-en="Selection does not mean upload completion" data-zh="选中照片，不等于上传完成">Selection does not mean upload completion</span></a><a href="#queue"><span data-en="The tradeoff of a serial queue" data-zh="串行队列的取舍">The tradeoff of a serial queue</span></a><a href="#ownership"><span data-en="Old callbacks lose ownership when identity changes" data-zh="账号变了，旧回调就没有写入权">Old callbacks lose ownership when identity changes</span></a><a href="#resources"><span data-en="Previews have a lifecycle too" data-zh="预览也有生命周期">Previews have a lifecycle too</span></a><a href="#next"><span data-en="What to verify next" data-zh="下一步值得验证什么">What to verify next</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

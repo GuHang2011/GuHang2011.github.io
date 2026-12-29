@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Engineering" data-zh="工程开发">Engineering</span><time datetime="2026-11-15">2026.11.15</time><span data-en="7 min read" data-zh="约 7 分钟">7 min read</span></div>
 <h1 data-en="A working local preview can still break after publishing" data-zh="本地能看，不代表发布后能看">A working local preview can still break after publishing</h1><p class="article-deck" data-en="Old image references, omitted assets and live 404s from a portfolio refresh, with a small Python standard-library checker for direct page assets." data-zh="从一次项目截图更新说起：旧图引用、遗漏资源和线上 404，怎样在发布前后分别检查。附一个只用 Python 标准库的资源检查小工具。">Old image references, omitted assets and live 404s from a portfolio refresh, with a small Python standard-library checker for direct page assets.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#the-missing-files"><span data-en="The new images were ready, but old problems remained" data-zh="图换好了，页面里还有旧问题">The new images were ready, but old problems remained</span></a><a href="#what-local-checks-see"><span data-en="The local folder and the published file set differ" data-zh="本地目录和发布清单，不是一回事">The local folder and the published file set differ</span></a><a href="#one-picture-two-paths"><span data-en="The thumbnail and enlarged view need the same update" data-zh="缩略图换了，大图也得换">The thumbnail and enlarged view need the same update</span></a><a href="#a-small-checker"><span data-en="Automate the omissions that are easy to detect" data-zh="先把能自动发现的遗漏找出来">Automate the omissions that are easy to detect</span></a><a href="#screenshots-have-scope"><span data-en="Captions need the same review" data-zh="图片说明也要跟着改">Captions need the same review</span></a><a href="#after-deployment"><span data-en="After deployment, follow the reader&#x27;s path" data-zh="发布完成以后，再走一遍读者的路径">After deployment, follow the reader&#x27;s path</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

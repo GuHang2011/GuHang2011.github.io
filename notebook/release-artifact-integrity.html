@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Engineering" data-zh="工程开发">Engineering</span><time datetime="2026-10-31">2026.10.31</time><span data-en="6 min read" data-zh="约 6 分钟">6 min read</span></div>
 <h1 data-en="Release integrity: do the delivered files match what was checked?" data-zh="发布包校验：通过测试的代码，是否就是交付的文件">Release integrity: do the delivered files match what was checked?</h1><p class="article-deck" data-en="Follow VERSION, SHA256SUMS and ZIP contents to understand what version checks, file inventories and digests actually establish." data-zh="从 VERSION、SHA256SUMS 到 ZIP 内容，记录版本一致性、文件集合和产物校验各自能证明什么。">Follow VERSION, SHA256SUMS and ZIP contents to understand what version checks, file inventories and digests actually establish.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#version"><span data-en="Give the version a single source" data-zh="版本号先有一个来源">Give the version a single source</span></a><a href="#inventory"><span data-en="Compare the file set before comparing contents" data-zh="先比文件集合，再比文件内容">Compare the file set before comparing contents</span></a><a href="#archive"><span data-en="Check the ZIP as well as the staging directory" data-zh="打包目录正确，还要核对 ZIP">Check the ZIP as well as the staging directory</span></a><a href="#reproduce"><span data-en="How to recheck an existing local release" data-zh="如何复查已有发布包">How to recheck an existing local release</span></a><a href="#meaning"><span data-en="Digests are one part of the evidence" data-zh="哈希值是证据的一部分">Digests are one part of the evidence</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

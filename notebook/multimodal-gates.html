@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Model learning" data-zh="模型学习">Model learning</span><time datetime="2026-10-19">2026.10.19</time><span data-en="9 min read" data-zh="约 9 分钟">9 min read</span></div>
 <h1 data-en="When multimodal results disagree: deciding what to review" data-zh="多模态结果不一致时，怎样决定是否复核">When multimodal results disagree: deciding what to review</h1><p class="article-deck" data-en="Adjust synthetic modality quality, missing inputs and disagreement to inspect rules for automatic output and human review. Includes an interactive example." data-zh="用合成数值调整模态质量、缺失和分歧，查看自动输出与人工复核的规则。附可操作示例。">Adjust synthetic modality quality, missing inputs and disagreement to inspect rules for automatic output and human review. Includes an interactive example.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#question"><span data-en="01 / When should automatic output be withheld?" data-zh="01 / 什么情况下不应自动输出？">01 / When should automatic output be withheld?</span></a><a href="#signals"><span data-en="02 / What does each signal tell us?" data-zh="02 / 四种信号分别回答什么？">02 / What does each signal tell us?</span></a><a href="#gate"><span data-en="03 / How does a minimal gate work?" data-zh="03 / 一个最小门禁如何工作？">03 / How does a minimal gate work?</span></a><a href="#checks"><span data-en="04 / How would we check whether the gate helps?" data-zh="04 / 如何检查门禁真的有用？">04 / How would we check whether the gate helps?</span></a><a href="#next"><span data-en="05 / Boundary for the next study" data-zh="05 / 后续研究边界">05 / Boundary for the next study</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

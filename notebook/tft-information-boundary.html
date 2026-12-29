@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Model learning" data-zh="模型学习">Model learning</span><time datetime="2026-10-27">2026.10.27</time><span data-en="7 min read" data-zh="约 7 分钟">7 min read</span></div>
 <h1 data-en="Learning TFT: what was actually known when a forecast was issued?" data-zh="TFT 学习：预测发出时，哪些信息真的已知？">Learning TFT: what was actually known when a forecast was issued?</h1><p class="article-deck" data-en="Separate static, observed and known-future inputs; work through quantile loss and keep attention explanations separate from causal claims." data-zh="分清静态、历史观测与已知未来输入，手算分位数损失，并区分注意力解释与因果结论。">Separate static, observed and known-future inputs; work through quantile loss and keep attention explanations separate from causal claims.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#question"><span data-en="01 / Fix the prediction question first" data-zh="01 / 先把预测问题写完整">01 / Fix the prediction question first</span></a><a href="#inputs"><span data-en="02 / Three input families, two timestamps" data-zh="02 / 三类输入，两种时间">02 / Three input families, two timestamps</span></a><a href="#architecture"><span data-en="03 / Read the TFT components by their job" data-zh="03 / 按职责理解 TFT 组件">03 / Read the TFT components by their job</span></a><a href="#quantiles"><span data-en="04 / Hand-check the asymmetric loss" data-zh="04 / 手算不对称的分位数损失">04 / Hand-check the asymmetric loss</span></a><a href="#run"><span data-en="05 / Run a small information-boundary check" data-zh="05 / 运行一个信息可用性检查">05 / Run a small information-boundary check</span></a><a href="#reflection"><span data-en="06 / A useful reading habit" data-zh="06 / 一个值得保留的阅读习惯">06 / A useful reading habit</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Engineering" data-zh="工程开发">Engineering</span><time datetime="2026-12-21">2026.12.21</time><span data-en="4 min read" data-zh="约 4 分钟">4 min read</span></div>
 <h1 data-en="The agent says done. Did the draft get saved?" data-zh="Agent 显示 done，草稿存了吗？">The agent says done. Did the draft get saved?</h1><p class="article-deck" data-en="Approve a draft, reject it or let the request expire. Each run ends with done. A short script shows which result the page should use for its save message." data-zh="同一份草稿，允许保存、拒绝和确认过期，最后都显示 done。用一段脚本对照三次运行，看看网页该从哪里读保存结果。">Approve a draft, reject it or let the request expire. Each run ends with done. A short script shows which result the page should use for its save message.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#try"><span data-en="Start by saying no" data-zh="先拒绝一次">Start by saying no</span></a><a href="#receipt"><span data-en="The first success came from search" data-zh="第一条成功记录是检索结果">The first success came from search</span></a><a href="#compare"><span data-en="Set the clock to the exact expiry time" data-zh="让时钟刚好走到过期那一刻">Set the clock to the exact expiry time</span></a><a href="#restart"><span data-en="The next run also has a call-2" data-zh="第二次运行也有一个 call-2">The next run also has a call-2</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

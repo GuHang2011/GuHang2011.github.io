@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Frontend" data-zh="前端交互">Frontend</span><time datetime="2026-11-08">2026.11.08</time><span data-en="6 min read" data-zh="约 6 分钟">6 min read</span></div>
 <h1 data-en="AI writes code faster. Where do I go from here as a frontend developer?" data-zh="AI 写代码越来越快，前端还怎么往下走">AI writes code faster. Where do I go from here as a frontend developer?</h1><p class="article-deck" data-en="Making a page is getting easier. Working on my GitHub portfolio has made me think about what to study next, and what still makes me uneasy." data-zh="做页面更快了，接下来的时间该花在哪里？从最近整理 GitHub 和项目演示说起，聊聊我的压力与打算。">Making a page is getting easier. Working on my GitHub portfolio has made me think about what to study next, and what still makes me uneasy.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#pressure"><span data-en="Saving time comes with some unease" data-zh="省下时间以后，也会有点不安">Saving time comes with some unease</span></a><a href="#portfolio"><span data-en="Working on my own site made this clearer" data-zh="最近改自己的主页，让我想明白了一点">Working on my own site made this clearer</span></a><a href="#learning"><span data-en="How I want to study from here" data-zh="接下来，我想换一种学法">How I want to study from here</span></a><a href="#next"><span data-en="Start with the projects already in hand" data-zh="先把手头的项目做扎实">Start with the projects already in hand</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

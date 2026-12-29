@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Engineering" data-zh="工程开发">Engineering</span><time datetime="2026-11-08">2026.11.08</time><span data-en="18 min read" data-zh="约 18 分钟">18 min read</span></div>
 <h1 data-en="Getting started with Agent development from frontend work" data-zh="前端转向 Agent 开发，先学什么">Getting started with Agent development from frontend work</h1><p class="article-deck" data-en="Learn model interfaces, tool calls and asynchronous handling with a note-search and draft-saving exercise. It runs locally with scripted model responses." data-zh="用一个查笔记、保存阅读草稿的例子，学习模型接口、工具调用和异步处理。示例在本地运行，模型回复由脚本模拟。">Learn model interfaces, tool calls and asynchronous handling with a note-search and draft-saving exercise. It runs locally with scripted model responses.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#starting-point"><span data-en="Choose a concrete task first" data-zh="先确定要做哪一种 Agent">Choose a concrete task first</span></a><a href="#skills"><span data-en="Foundations to practise" data-zh="需要掌握的基础">Foundations to practise</span></a><a href="#loop"><span data-en="What a tool call actually does" data-zh="工具调用到底发生了什么">What a tool call actually does</span></a><a href="#contract"><span data-en="Define search and save tools" data-zh="定义搜索与保存工具">Define search and save tools</span></a><a href="#run-example"><span data-en="Run it: preview before saving" data-zh="运行一次：先看预览，再决定保存">Run it: preview before saving</span></a><a href="#approval"><span data-en="Approval comes from the host" data-zh="“模型说用户同意了”不算确认">Approval comes from the host</span></a><a href="#state"><span data-en="Run state, timeouts and retries" data-zh="运行状态、超时与重试">Run state, timeouts and retries</span></a><a href="#real-model"><span data-en="Where a real model adapter goes" data-zh="接真实模型时，具体替换哪里">Where a real model adapter goes</span></a><a href="#rag-memory-mcp"><span data-en="Retrieval, memory and MCP" data-zh="RAG、记忆和 MCP，分别解决什么">Retrieval, memory and MCP</span></a><a href="#frontend"><span data-en="Use frontend experience where it matters" data-zh="前端经验可以落在这些地方">Use frontend experience where it matters</span></a><a href="#evaluation"><span data-en="How to check the result" data-zh="怎样判断自己真的做出来了">How to check the result</span></a><a href="#learning-path"><span data-en="A learning path with visible deliverables" data-zh="按产物安排学习顺序">A learning path with visible deliverables</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

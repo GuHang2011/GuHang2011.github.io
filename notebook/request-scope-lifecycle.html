@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Frontend" data-zh="前端交互">Frontend</span><time datetime="2026-10-29">2026.10.29</time><span data-en="7 min read" data-zh="约 7 分钟">7 min read</span></div>
 <h1 data-en="Who owns an asynchronous response?" data-zh="请求回来了，但当前页面还是原来的页面吗？">Who owns an asynchronous response?</h1><p class="article-deck" data-en="Separate search ordering, identity changes and page disposal. Check stale success, failure and finally paths." data-zh="区分搜索顺序、身份变化与页面销毁，检查旧请求的成功、失败和 finally 分支。">Separate search ordering, identity changes and page disposal. Check stale success, failure and finally paths.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#incident"><span data-en="A response can outlive its owner" data-zh="响应可能比发起它的页面活得更久">A response can outlive its owner</span></a><a href="#generation"><span data-en="Invalidate the context explicitly" data-zh="显式让旧上下文失效">Invalidate the context explicitly</span></a><a href="#independent"><span data-en="Identity scope and latest request are different" data-zh="身份作用域与请求顺序要分别考虑">Identity scope and latest request are different</span></a><a href="#server"><span data-en="Discarding a result does not undo a write" data-zh="丢弃响应不会撤销服务端写入">Discarding a result does not undo a write</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

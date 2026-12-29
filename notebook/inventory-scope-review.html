@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Engineering" data-zh="工程开发">Engineering</span><time datetime="2026-11-04">2026.11.04</time><span data-en="6 min read" data-zh="约 6 分钟">6 min read</span></div>
 <h1 data-en="File inventory: exclusions and size totals" data-zh="文件盘点：排除规则与容量统计">File inventory: exclusions and size totals</h1><p class="article-deck" data-en="A small Python inventory tool illustrates exclusions, report placement, stable sorting and why logical bytes are not freed disk space." data-zh="用 Python 目录盘点工具整理排除规则、报告位置、同体积排序，以及逻辑长度为什么不等于可释放空间。">A small Python inventory tool illustrates exclusions, report placement, stable sorting and why logical bytes are not freed disk space.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#scope"><span data-en="A number needs a boundary" data-zh="一个数字，先说清楚统计了什么">A number needs a boundary</span></a><a href="#bugs"><span data-en="Two small bugs that change the result" data-zh="两个会改变结果的小问题">Two small bugs that change the result</span></a><a href="#example"><span data-en="Keep an example small enough to check by hand" data-zh="示例要小到可以手工核算">Keep an example small enough to check by hand</span></a><a href="#checks"><span data-en="Test decisions, including the failures" data-zh="测试要覆盖取舍，也要覆盖失败">Test decisions, including the failures</span></a><a href="#limits"><span data-en="What I would not infer from this report" data-zh="哪些结论不能从报告里直接得出">What I would not infer from this report</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

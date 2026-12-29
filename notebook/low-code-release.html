@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Engineering" data-zh="工程开发">Engineering</span><time datetime="2026-11-02">2026.11.02</time><span data-en="9 min read" data-zh="约 9 分钟">9 min read</span></div>
 <h1 data-en="Publishing low-code configuration: versions, migrations and rollback" data-zh="低代码上线心得：配置也需要版本、迁移与回滚">Publishing low-code configuration: versions, migrations and rollback</h1><p class="article-deck" data-en="Distinguish format versions from business revisions; follow a proposed draft-to-release workflow and explain why rollback does not reverse data changes." data-zh="区分格式版本与业务修订号，梳理草稿到发布的过程，并说明为什么配置回滚不能自动撤销数据变化。">Distinguish format versions from business revisions; follow a proposed draft-to-release workflow and explain why rollback does not reverse data changes.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#version"><span data-en="01 / One version number is not enough" data-zh="01 / version=1 不代表业务第一版">01 / One version number is not enough</span></a><a href="#changes"><span data-en="02 / Classify changes by their data effect" data-zh="02 / 按数据影响判断改动">02 / Classify changes by their data effect</span></a><a href="#release"><span data-en="03 / Preview and publish are different operations" data-zh="03 / 预览与发布分开">03 / Preview and publish are different operations</span></a><a href="#migration"><span data-en="04 / Rehearse migrations before applying them" data-zh="04 / 迁移先演练，再写入">04 / Rehearse migrations before applying them</span></a><a href="#rollback"><span data-en="05 / A rollback does not rewind business data" data-zh="05 / 回滚配置，不等于回滚业务数据">05 / A rollback does not rewind business data</span></a><a href="#ai"><span data-en="06 / What AI changes, and what it does not" data-zh="06 / AI 能加速起草，不能省略发布判断">06 / What AI changes, and what it does not</span></a><a href="#review"><span data-en="07 / Questions for a release review" data-zh="07 / 发布前值得回答的问题">07 / Questions for a release review</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

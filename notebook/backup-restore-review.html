@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Data &amp; SQL" data-zh="数据与 SQL">Data &amp; SQL</span><time datetime="2026-11-03">2026.11.03</time><span data-en="7 min read" data-zh="约 7 分钟">7 min read</span></div>
 <h1 data-en="Restore a backup with a preview, not a blind overwrite" data-zh="备份恢复：先看差异，再决定覆盖哪些记录">Restore a backup with a preview, not a blind overwrite</h1><p class="article-deck" data-en="Read the FieldLens v1.2 import path: four record categories, explicit conflict choices and a second check before saving." data-zh="沿着 FieldLens v1.2 的导入流程，梳理四类记录、冲突选择和保存前的再次检查，说明备份里包含什么。">Read the FieldLens v1.2 import path: four record categories, explicit conflict choices and a second check before saving.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#problem"><span data-en="A valid JSON file can still be the wrong restore" data-zh="能解析 JSON，不代表可以安全恢复">A valid JSON file can still be the wrong restore</span></a><a href="#classes"><span data-en="Four outcomes should lead to different actions" data-zh="四种检查结果，对应不同处理">Four outcomes should lead to different actions</span></a><a href="#confirm"><span data-en="A preview can become stale" data-zh="预览之后，数据仍可能变化">A preview can become stale</span></a><a href="#scope"><span data-en="Write down what the backup does not contain" data-zh="把备份范围写在操作旁边">Write down what the backup does not contain</span></a><a href="#exercise"><span data-en="A small recovery drill" data-zh="可以亲手做的一次恢复练习">A small recovery drill</span></a><a href="#reflection"><span data-en="Make the decision visible before the write" data-zh="先让人看清楚，再写入">Make the decision visible before the write</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

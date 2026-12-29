@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Frontend" data-zh="前端交互">Frontend</span><time datetime="2026-11-08">2026.11.08</time><span data-en="6 min read" data-zh="约 6 分钟">6 min read</span></div>
 <h1 data-en="Before the answer appears: building a streaming interface" data-zh="回答还没出现时：一次流式界面的实现练习">Before the answer appears: building a streaming interface</h1><p class="article-deck" data-en="A React and Ant Design exercise in waiting, cancellation, retries and late chunks from an earlier attempt." data-zh="用 React 与 Ant Design 做一个小实验，处理等待、停止、失败重试，以及旧片段迟到的问题。">A React and Ant Design exercise in waiting, cancellation, retries and late chunks from an earlier attempt.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#waiting"><span data-en="Make waiting visible" data-zh="先把“还没收到”说清楚">Make waiting visible</span></a><a href="#ownership"><span data-en="Stopping also means refusing late chunks" data-zh="停止之后，旧回答不能再写回来">Stopping also means refusing late chunks</span></a><a href="#recovery"><span data-en="Retry needs a clear meaning" data-zh="重试需要解释会发生什么">Retry needs a clear meaning</span></a><a href="#evidence"><span data-en="Connect the demo to code and checks" data-zh="从演示回到可检查的代码">Connect the demo to code and checks</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

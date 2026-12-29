@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Data &amp; SQL" data-zh="数据与 SQL">Data &amp; SQL</span><time datetime="2026-10-27">2026.10.27</time><span data-en="8 min read" data-zh="约 8 分钟">8 min read</span></div>
 <h1 data-en="Panel-data validation: keep the whole forecast horizon on one side of a split" data-zh="时空数据验证：不能只按样本行随机切分">Panel-data validation: keep the whole forecast horizon on one side of a split</h1><p class="article-deck" data-en="Separate future-period prediction from unseen-region transfer, purge boundary-crossing label windows and fit preprocessing only on training data." data-zh="区分未来年份预测与新地区迁移，剔除跨边界标签窗口，并将预处理拟合限制在训练数据内。">Separate future-period prediction from unseen-region transfer, purge boundary-crossing label windows and fit preprocessing only on training data.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#unit"><span data-en="01 / More rows do not mean more independent evidence" data-zh="01 / 行数多，不等于独立证据多">01 / More rows do not mean more independent evidence</span></a><a href="#estimand"><span data-en="02 / The test split must answer the intended question" data-zh="02 / 划分方式必须对应要回答的问题">02 / The test split must answer the intended question</span></a><a href="#window"><span data-en="03 / Check label intervals, not just start dates" data-zh="03 / 检查标签区间，而不只检查起始年份">03 / Check label intervals, not just start dates</span></a><a href="#pipeline"><span data-en="04 / Preprocessing is part of the model" data-zh="04 / 预处理也是模型的一部分">04 / Preprocessing is part of the model</span></a><a href="#run"><span data-en="05 / What the executed check establishes" data-zh="05 / 实际检查覆盖什么">05 / What the executed check establishes</span></a><a href="#reflection"><span data-en="06 / Write the split before building the model" data-zh="06 / 先画清划分，再讨论模型">06 / Write the split before building the model</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

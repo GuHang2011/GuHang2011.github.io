@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Frontend" data-zh="前端交互">Frontend</span><time datetime="2026-11-12">2026.11.12</time><span data-en="7 min read" data-zh="约 7 分钟">7 min read</span></div>
 <h1 data-en="Mobile workspaces: why is the first record so far down?" data-zh="手机工作台：第一条记录为什么这么靠下">Mobile workspaces: why is the first record so far down?</h1><p class="article-deck" data-en="Reading and interaction decisions from FieldLens filters, archive reading settings and responsive weather-chart labels." data-zh="从禾镜的筛选折叠、归档系统的字号设置和气象图表的刻度调整，记录手机工作台的阅读与操作取舍。">Reading and interaction decisions from FieldLens filters, archive reading settings and responsive weather-chart labels.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#first-record"><span data-en="Larger text can push the records away" data-zh="字体清楚了，记录却被挤到下面">Larger text can push the records away</span></a><a href="#filter-state"><span data-en="Fold the controls while keeping the filter visible" data-zh="收起的是控件，筛选状态要留着">Fold the controls while keeping the filter visible</span></a><a href="#reading-size"><span data-en="Try larger text in tables and dialogs too" data-zh="大字号要连同表格和弹窗一起试">Try larger text in tables and dialogs too</span></a><a href="#chart-labels"><span data-en="Show fewer labels without dropping the data" data-zh="图表少画几个标签，不要少掉数据">Show fewer labels without dropping the data</span></a><a href="#review"><span data-en="Review the layout through a complete task" data-zh="下次改布局，按一次完整操作复查">Review the layout through a complete task</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

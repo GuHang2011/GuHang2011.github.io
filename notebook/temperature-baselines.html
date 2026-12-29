@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Model learning" data-zh="模型学习">Model learning</span><time datetime="2026-12-16">2026.12.16</time><span data-en="5 min read" data-zh="约 5 分钟">5 min read</span></div>
 <h1 data-en="Why do MAE and RMSE pick different forecasts?" data-zh="同一天的气温预报，为什么 MAE 和 RMSE 选出了不同的赢家？">Why do MAE and RMSE pick different forecasts?</h1><p class="article-deck" data-en="For a six-hour temperature forecast near Nanjing, should I carry the latest value forward or use yesterday’s reading at the same hour? Six hours on 23 February explain why the answer depends on the score." data-zh="用南京附近的 ERA5 气温做一次回放。提前 6 小时预报，沿用最近气温，还是抄昨天同一时刻的数值？把 2 月 23 日的 24 个误差摊开看，关键在上午十点到下午三点。">For a six-hour temperature forecast near Nanjing, should I carry the latest value forward or use yesterday’s reading at the same hour? Six hours on 23 February explain why the answer depends on the score.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#one-hour"><span data-en="At 09:00, forecast 15:00" data-zh="上午九点，预报下午三点">At 09:00, forecast 15:00</span></a><a href="#six-hours"><span data-en="Six hours change the ranking" data-zh="六个小时怎样改变排名">Six hours change the ranking</span></a><a href="#window"><span data-en="Try a day when it cooled" data-zh="换到降温那天再看">Try a day when it cooled</span></a><a href="#reproduce"><span data-en="A check at a 24-hour lead" data-zh="用 24 小时预报检查代码">A check at a 24-hour lead</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

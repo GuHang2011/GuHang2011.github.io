@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Frontend" data-zh="前端交互">Frontend</span><time datetime="2026-11-02">2026.11.02</time><span data-en="9 min read" data-zh="约 9 分钟">9 min read</span></div>
 <h1 data-en="Low-code forms: separate configuration, values and interface state" data-zh="低代码表单：配置、用户输入和界面状态为什么要分开">Low-code forms: separate configuration, values and interface state</h1><p class="article-deck" data-en="Use label edits, sorting and type changes to examine state ownership; distinguish a schema-driven form from a complete low-code platform." data-zh="从改标题、调顺序、改类型三种操作出发，梳理状态归属，说明配置驱动表单与完整低代码平台之间还差什么。">Use label edits, sorting and type changes to examine state ownership; distinguish a schema-driven form from a complete low-code platform.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#why"><span data-en="01 / A form is more than a field list" data-zh="01 / 能生成字段，只是第一步">01 / A form is more than a field list</span></a><a href="#layers"><span data-en="02 / Give each state a single owner" data-zh="02 / 先分清四类状态">02 / Give each state a single owner</span></a><a href="#example"><span data-en="03 / Inspect a small configuration" data-zh="03 / 用一个小配置看清边界">03 / Inspect a small configuration</span></a><a href="#identity"><span data-en="04 / A label is not a stable identity" data-zh="04 / 标题不是字段身份">04 / A label is not a stable identity</span></a><a href="#walkthrough"><span data-en="05 / A short hands-on review" data-zh="05 / 按这个顺序动手检查">05 / A short hands-on review</span></a><a href="#reflection"><span data-en="06 / What I would improve next" data-zh="06 / 我的下一步学习重点">06 / What I would improve next</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

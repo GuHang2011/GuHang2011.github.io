@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Model learning" data-zh="模型学习">Model learning</span><time datetime="2026-12-21">2026.12.21</time><span data-en="6 min read" data-zh="约 6 分钟">6 min read</span></div>
 <h1 data-en="An 80% hit rate. How much can I trust a rain alert?" data-zh="命中率有 80%，收到降雨提醒就有八成把握吗？">An 80% hit rate. How much can I trust a rain alert?</h1><p class="article-deck" data-en="A reading note on 模型思维. In a rain alert exercise the same 80 hits are divided by 100 or by 170. Which question does each fraction answer?" data-zh="读《模型思维》时，我把贝叶斯公式改写成一张降雨记录表。同样是 80 次命中，为什么一次除以 100，另一次却除以 170？">A reading note on 模型思维. In a rain alert exercise the same 80 hits are divided by 100 or by 170. Which question does each fraction answer?</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#question"><span data-en="Who is asking?" data-zh="先想清楚谁在问">Who is asking?</span></a><a href="#exercise"><span data-en="Lower the event rate from 10% to 1%" data-zh="把达标比例从 10% 调到 1%">Lower the event rate from 10% to 1%</span></a><a href="#posterior"><span data-en="Trace the two paths to an alert" data-zh="读公式时，沿着两条路找提醒">Trace the two paths to an alert</span></a><a href="#features"><span data-en="Where does the naive assumption enter?" data-zh="朴素贝叶斯的“朴素”在哪里？">Where does the naive assumption enter?</span></a><a href="#map"><span data-en="Six questions for one weather interface" data-zh="用同一个气象页面复习六类问题">Six questions for one weather interface</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

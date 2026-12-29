@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Engineering" data-zh="工程开发">Engineering</span><time datetime="2026-10-19">2026.10.19</time><span data-en="8 min read" data-zh="约 8 分钟">8 min read</span></div>
 <h1 data-en="Permissions and release checks in a file system" data-zh="资料系统的权限检查与发布校验">Permissions and release checks in a file system</h1><p class="article-deck" data-en="The same file needs consistent access checks in search, download and export. Use the archive and counselor cases to inspect overlooked entry points." data-zh="同一份资料在搜索、下载和导出时，应遵守相同权限。结合资料归档与辅导员系统，检查容易遗漏的入口。">The same file needs consistent access checks in search, download and export. Use the archive and counselor cases to inspect overlooked entry points.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#question"><span data-en="01 / Hiding a button does not remove a resource" data-zh="01 / 一个按钮隐藏后，资源仍然存在">01 / Hiding a button does not remove a resource</span></a><a href="#observations"><span data-en="02 / Evaluate role, ownership and state together" data-zh="02 / 角色、归属和状态需要一起判断">02 / Evaluate role, ownership and state together</span></a><a href="#matrix"><span data-en="03 / Turn permission rules into a counterexample matrix" data-zh="03 / 把权限规则变成反例矩阵">03 / Turn permission rules into a counterexample matrix</span></a><a href="#tradeoffs"><span data-en="04 / Shared rules reduce drift but concentrate risk" data-zh="04 / 共享规则能减少偏差，也会集中风险">04 / Shared rules reduce drift but concentrate risk</span></a><a href="#delivery"><span data-en="05 / Tie acceptance evidence to the delivered version" data-zh="05 / 通过验收的版本，才能成为交付证据">05 / Tie acceptance evidence to the delivered version</span></a><a href="#limits"><span data-en="06 / Make the next step independently reviewable" data-zh="06 / 下一步关注可复查性">06 / Make the next step independently reviewable</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

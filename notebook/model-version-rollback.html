@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Engineering" data-zh="工程开发">Engineering</span><time datetime="2026-10-19">2026.10.19</time><span data-en="8 min read" data-zh="约 8 分钟">8 min read</span></div>
 <h1 data-en="Model-version rollback: release weights, preprocessing and calibration together" data-zh="模型版本发布：把权重、预处理和校准一起回退">Model-version rollback: release weights, preprocessing and calibration together</h1><p class="article-deck" data-en="A model update is more than replacing a weight file. A candidate version must bind its full configuration and roll back as one unit when checks fail." data-zh="模型更新不是只替换一个权重文件；候选版本必须绑定完整配置，并在失败时整体回退。">A model update is more than replacing a weight file. A candidate version must bind its full configuration and roll back as one unit when checks fail.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#bundle"><span data-en="01 / What belongs to a model version?" data-zh="01 / 一个模型版本包含什么？">01 / What belongs to a model version?</span></a><a href="#state"><span data-en="02 / How does a candidate enter the system?" data-zh="02 / 候选版本怎样进入系统？">02 / How does a candidate enter the system?</span></a><a href="#manifest"><span data-en="03 / Replace “remember to sync” with a manifest" data-zh="03 / 用清单替代“记得同步”">03 / Replace “remember to sync” with a manifest</span></a><a href="#failure"><span data-en="04 / Which failures require rollback?" data-zh="04 / 哪些失败需要回退？">04 / Which failures require rollback?</span></a><a href="#boundary"><span data-en="05 / Boundary of the engineering demo" data-zh="05 / 工程演示的边界">05 / Boundary of the engineering demo</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

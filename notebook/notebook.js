@@ -47,25 +47,6 @@
   });
   addEventListener("pageshow", event => { if (event.persisted) readTheme(); });
   document.addEventListener("portfolio-language-change", translateTheme);
-  // Only a direct visit from our own filtered directory gets a contextual return link.
-  const back = document.querySelector(".article-top a");
-  if (back && document.referrer) {
-    const source = new URL(document.referrer);
-    const target = new URL("./", location.href);
-    if (source.origin === target.origin && [target.pathname, target.pathname + "index.html"].includes(source.pathname)) {
-      for (const key of ["q","topic","shown"]) {
-        if (source.searchParams.has(key)) target.searchParams.set(key, source.searchParams.get(key));
-      }
-      if (target.search) {
-        target.hash = "entries";
-        back.href = target.href;
-        const label = back.querySelector("span") || back;
-        label.dataset.en = "← Back to results";
-        label.dataset.zh = "← 返回筛选结果";
-        label.textContent = label.dataset[language()];
-      }
-    }
-  }
   const tools = document.querySelector("[data-notebook-tools]");
   if (tools) {
     const input = document.querySelector("#note-search");

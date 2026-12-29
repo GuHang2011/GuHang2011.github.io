@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Engineering" data-zh="工程开发">Engineering</span><time datetime="2026-11-05">2026.11.05</time><span data-en="7 min read" data-zh="约 7 分钟">7 min read</span></div>
 <h1 data-en="Weather dashboards: observations, forecasts and update times" data-zh="气象看板：实况、预报和更新时间">Weather dashboards: observations, forecasts and update times</h1><p class="article-deck" data-en="Apply frontend experience to forecast interfaces: distinguish observations from forecasts, stale responses from current ones, and unavailable data from zero." data-zh="把前端经验延伸到预测界面：区分实况与预报、旧响应与当前结果，也区分缺失与零值。">Apply frontend experience to forecast interfaces: distinguish observations from forecasts, stale responses from current ones, and unavailable data from zero.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#times"><span data-en="01 / Put three times beside the value" data-zh="01 / 数值旁边，放对三个时间">01 / Put three times beside the value</span></a><a href="#response"><span data-en="02 / An explicit response contract" data-zh="02 / 先规定响应，再设计动效">02 / An explicit response contract</span></a><a href="#race"><span data-en="03 / Changing a site also changes the request scope" data-zh="03 / 切换站点，也切换请求归属">03 / Changing a site also changes the request scope</span></a><a href="#states"><span data-en="04 / Useful states and useful motion" data-zh="04 / 状态先讲清，动画再补充">04 / Useful states and useful motion</span></a><a href="#checks"><span data-en="05 / The checks I would run first" data-zh="05 / 优先验证哪些情况">05 / The checks I would run first</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

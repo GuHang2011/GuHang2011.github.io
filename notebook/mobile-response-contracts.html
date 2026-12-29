@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Frontend" data-zh="前端交互">Frontend</span><time datetime="2026-10-31">2026.10.31</time><span data-en="6 min read" data-zh="约 6 分钟">6 min read</span></div>
 <h1 data-en="Mobile API contracts: what to check after HTTP succeeds" data-zh="移动端接口：HTTP 成功之后，还要判断什么">Mobile API contracts: what to check after HTTP succeeds</h1><p class="article-deck" data-en="Use HTML error pages, empty responses and stale-session 401s to examine the platform adapter and the limits of simulated tests." data-zh="从 HTML 错页、空响应和旧会话的 401 出发，梳理接口适配层应承担的责任，以及模拟测试覆盖不到的地方。">Use HTML error pages, empty responses and stale-session 401s to examine the platform adapter and the limits of simulated tests.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#payload"><span data-en="An HTTP 200 can contain an HTML page" data-zh="HTTP 200 也可能返回一段 HTML">An HTTP 200 can contain an HTML page</span></a><a href="#session"><span data-en="A stale request must not sign out a new session" data-zh="旧请求的 401 不应退出新账号">A stale request must not sign out a new session</span></a><a href="#failure"><span data-en="Network failure and session expiry need different actions" data-zh="网络断开与登录失效是不同动作">Network failure and session expiry need different actions</span></a><a href="#tests"><span data-en="Test the order of failures" data-zh="把异常顺序写进测试">Test the order of failures</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

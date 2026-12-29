@@ -102,6 +102,28 @@ def render_index(notes):
     (ROOT / 'index.html').write_text(frame(title, description, '', body), encoding='utf-8')
 
 
+# Resolve the link while parsing it, even when the deferred readers are still loading.
+RETURN_TO_RESULTS = '''<script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script>'''
+
+
 def render_article(note, by_slug):
     note_date = note.get("date", "2026-10-19")
     toc, sections = [], []
@@ -129,7 +151,7 @@ def render_article(note, by_slug):
     sources = ''.join(f'<li><a href="{esc(s["url"])}">{tr(s["label"])}</a></li>' if s.get('url')
                       else f'<li>{tr(s["label"])}</li>' for s in note['sources'])
     related = ''.join(f'<a href="{slug}.html">{tr(by_slug[slug]["title"])}</a>' for slug in note.get('related', []) if slug in by_slug)
-    body = f'''<div class="wrap article-top"><a href="./">{pair('← All notes','← 全部笔记')}</a><button type="button" data-print>{pair('Print / save PDF','打印 / 保存 PDF')}</button></div>
+    body = f'''<div class="wrap article-top"><a href="./">{pair('← All notes','← 全部笔记')}</a>{RETURN_TO_RESULTS}<button type="button" data-print>{pair('Print / save PDF','打印 / 保存 PDF')}</button></div>
 <header class="wrap article-heading"><div class="article-meta">{tr(CATEGORIES[note['category']])}<time datetime="{note_date}">{note_date.replace('-', '.')}</time>{pair(str(note['minutes'])+' min read','约 '+str(note['minutes'])+' 分钟')}</div>
 {tr(note['title'],'h1')}{tr(note['summary'],'p','class="article-deck"')}</header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary>{pair('On this page','本页目录')}</summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录">{pair('On this page','本页目录','h2')}{''.join(toc)}<a href="#sources">{pair('Sources & further reading','来源与延伸阅读')}</a></nav></details></aside>

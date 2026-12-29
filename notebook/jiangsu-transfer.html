@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Model learning" data-zh="模型学习">Model learning</span><time datetime="2026-12-16">2026.12.16</time><span data-en="6 min read" data-zh="约 6 分钟">6 min read</span></div>
 <h1 data-en="Can a temperature model trained near Nanjing work in other cities?" data-zh="南京训练的气温模型，换座城市还准吗？">Can a temperature model trained near Nanjing work in other cities?</h1><p class="article-deck" data-en="Over 24 days, a random forest trained near Nanjing beat persistence at all 12 other sites in Jiangsu. On 15 February it lost at nine of them. Start with the 10 am forecasts for Nanjing and Xuzhou." data-zh="同一个随机森林拿到江苏另外 12 个地点试了 24 天，平均绝对误差都比持续法低。单看 2 月 15 日，它却在 9 个地点输了。我先把南京和徐州的时钟都拨到上午十点。">Over 24 days, a random forest trained near Nanjing beat persistence at all 12 other sites in Jiangsu. On 15 February it lost at nine of them. Start with the 10 am forecasts for Nanjing and Xuzhou.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#same-hour"><span data-en="Cooling near Nanjing, warming near Xuzhou" data-zh="同一天上午十点，南京在降温，徐州在升温">Cooling near Nanjing, warming near Xuzhou</span></a><a href="#inputs"><span data-en="What changes when I switch cities?" data-zh="换城市时，哪些数跟着换？">What changes when I switch cities?</span></a><a href="#scales"><span data-en="From one hour to a whole day" data-zh="把这一个小时换成一整天">From one hour to a whole day</span></a><a href="#ranking"><span data-en="Wuxi or Lianyungang?" data-zh="无锡和连云港，谁排第一？">Wuxi or Lianyungang?</span></a><a href="#recheck"><span data-en="Two files, two offsets" data-zh="两份文件，两个下标">Two files, two offsets</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

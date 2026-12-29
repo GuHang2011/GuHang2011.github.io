@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Engineering" data-zh="工程开发">Engineering</span><time datetime="2026-12-19">2026.12.19</time><span data-en="4 min read" data-zh="约 4 分钟">4 min read</span></div>
 <h1 data-en="How a field named count broke form validation" data-zh="一个叫 count 的字段，为什么让表单报错？">How a field named count broke form validation</h1><p class="article-deck" data-en="The form had a single input, but the page had two elements with the ID field-count. Validation picked up the field counter." data-zh="一张只有一个输入框的表单，页面里却能找到两个 field-count。校验时，程序读到了显示字段数量的那行字。">The form had a single input, but the page had two elements with the ID field-count. Validation picked up the field counter.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#sample"><span data-en="One number input was enough" data-zh="把表单缩到只剩一个数字框">One number input was enough</span></a><a href="#lookup"><span data-en="Which element came first?" data-zh="同一个 ID，浏览器先找到了谁？">Which element came first?</span></a><a href="#fix"><span data-en="Keep count and rename the counter" data-zh="保留 count，改计数器的名字">Keep count and rename the counter</span></a><a href="#check"><span data-en="Try the current version" data-zh="在新版里试一次">Try the current version</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

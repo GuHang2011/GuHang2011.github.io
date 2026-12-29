@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Frontend" data-zh="前端交互">Frontend</span><time datetime="2026-12-20">2026.12.20</time><span data-en="4 min read" data-zh="约 4 分钟">4 min read</span></div>
 <h1 data-en="I landed on the right project. Where did the tabs go?" data-zh="跳到了项目，为什么看不到切换按钮？">I landed on the right project. Where did the tabs go?</h1><p class="article-deck" data-en="The link opened the right form studio screenshot, but the sticky header covered the project tabs. Two scripts had scrolled to different targets." data-zh="从链接打开低代码表单，截图已经在眼前，切换项目的按钮却藏在了导航栏后面。两段脚本把页面滚到了不同的位置。">The link opened the right form studio screenshot, but the sticky header covered the project tabs. Two scripts had scrolled to different targets.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#measure"><span data-en="Scroll back a little and the tabs appear" data-zh="往回滚一点，按钮就出来了">Scroll back a little and the tabs appear</span></a><a href="#trace"><span data-en="Which scroll happened last?" data-zh="谁最后一次滚动了页面">Which scroll happened last?</span></a><a href="#focus"><span data-en="Separate the scroll target from keyboard focus" data-zh="滚动位置和键盘焦点分开处理">Separate the scroll target from keyboard focus</span></a><a href="#check"><span data-en="Check the same link again" data-zh="拿同一个链接再走一遍">Check the same link again</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

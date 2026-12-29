@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Engineering" data-zh="工程开发">Engineering</span><time datetime="2026-10-31">2026.10.31</time><span data-en="6 min read" data-zh="约 6 分钟">6 min read</span></div>
 <h1 data-en="After a directory rename: scripts, history and Linux permissions" data-zh="目录改名之后：启动脚本、历史链接与 Linux 权限">After a directory rename: scripts, history and Linux permissions</h1><p class="article-deck" data-en="Why moving code into frontend/backend also requires checking build entry points, old working copies and the Maven wrapper executable bit." data-zh="一次 frontend／backend 目录整理，为什么还要检查构建入口、旧工作副本和 Maven wrapper 的可执行标记。">Why moving code into frontend/backend also requires checking build entry points, old working copies and the Maven wrapper executable bit.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#dependencies"><span data-en="Find the entry points that depend on paths" data-zh="先找依赖目录的入口">Find the entry points that depend on paths</span></a><a href="#history"><span data-en="Keep current entry points accurate and historical evidence traceable" data-zh="当前入口要改，历史证据要能追溯">Keep current entry points accurate and historical evidence traceable</span></a><a href="#file-mode"><span data-en="Working on Windows does not prove a Linux file is executable" data-zh="Windows 能运行，不代表 Linux 能执行">Working on Windows does not prove a Linux file is executable</span></a><a href="#verification"><span data-en="Attach verification to the version it describes" data-zh="验证结论跟着版本走">Attach verification to the version it describes</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>

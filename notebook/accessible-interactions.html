@@ -16,7 +16,25 @@
 <div class="header-controls"><div class="language-controls" role="group" aria-label="Language">
 <button type="button" data-language="zh" aria-pressed="false" aria-label="中文">中</button><button type="button" data-language="en" aria-pressed="true" aria-label="English">EN</button></div>
 <button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><img src="../assets/icons/menu.svg" alt=""></button></div></div></header>
-<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
+<main id="main"><div class="wrap article-top"><a href="./"><span data-en="← All notes" data-zh="← 全部笔记">← All notes</span></a><script>
+(() => {
+  if (!document.referrer) return;
+  const from = new URL(document.referrer);
+  const back = document.currentScript.previousElementSibling;
+  const target = new URL(back.href);
+  if (from.origin !== target.origin || ![target.pathname, target.pathname + "index.html"].includes(from.pathname)) return;
+  for (const key of ["q", "topic", "shown"]) {
+    if (from.searchParams.has(key)) target.searchParams.set(key, from.searchParams.get(key));
+  }
+  if (!target.search) return;
+  target.hash = "entries";
+  back.href = target.href;
+  const label = back.firstElementChild;
+  label.dataset.en = "← Back to results";
+  label.dataset.zh = "← 返回筛选结果";
+  label.textContent = label.dataset.en;
+})();
+</script><button type="button" data-print><span data-en="Print / save PDF" data-zh="打印 / 保存 PDF">Print / save PDF</span></button></div>
 <header class="wrap article-heading"><div class="article-meta"><span data-en="Frontend" data-zh="前端交互">Frontend</span><time datetime="2026-10-19">2026.10.19</time><span data-en="8 min read" data-zh="约 8 分钟">8 min read</span></div>
 <h1 data-en="Homepage interaction checks: search, focus and keyboard use" data-zh="主页交互检查：搜索、焦点与键盘操作">Homepage interaction checks: search, focus and keyboard use</h1><p class="article-deck" data-en="Use bilingual search and video tabs to examine the relationship between state, focus and reduced motion." data-zh="从双语搜索和视频切换出发，梳理状态、焦点与减少动态效果之间的约束。">Use bilingual search and video tabs to examine the relationship between state, focus and reduced motion.</p></header>
 <div class="wrap article-layout"><aside class="article-sidebar"><details class="article-directory" open><summary><span data-en="On this page" data-zh="本页目录">On this page</span></summary><nav class="article-toc" aria-label="On this page" data-en-label="On this page" data-zh-label="本页目录"><h2 data-en="On this page" data-zh="本页目录">On this page</h2><a href="#question"><span data-en="01 · Preserve the reader&#x27;s place" data-zh="01 · 好看的页面，还要保住阅读位置">01 · Preserve the reader&#x27;s place</span></a><a href="#search-state"><span data-en="02 · Separate display language from the search index" data-zh="02 · 展示语言与搜索索引分开">02 · Separate display language from the search index</span></a><a href="#navigation-focus"><span data-en="03 · URLs, visible panels and focus serve different roles" data-zh="03 · URL、可见面板和焦点各有职责">03 · URLs, visible panels and focus serve different roles</span></a><a href="#motion"><span data-en="04 · Reading must not depend on animation" data-zh="04 · 动画不应成为阅读前提">04 · Reading must not depend on animation</span></a><a href="#verification"><span data-en="05 · Verify actions a reader can complete" data-zh="05 · 验证用户能完成的动作">05 · Verify actions a reader can complete</span></a><a href="#limits-next"><span data-en="06 · Questions still open" data-zh="06 · 尚未回答的问题">06 · Questions still open</span></a><a href="#sources"><span data-en="Sources &amp; further reading" data-zh="来源与延伸阅读">Sources &amp; further reading</span></a></nav></details></aside>
