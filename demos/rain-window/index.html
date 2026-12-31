@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN" data-title-zh="南京降水提醒实验 · 顾航" data-title-en="Nanjing precipitation alerts · Hang Gu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>南京降水提醒实验 · 顾航</title>
+  <meta name="description" content="用南京附近 ERA5 再分析资料回看 2024 年的 1,464 个时段。改变提醒概率阈值，核对命中、虚警和漏报。">
+  <link rel="canonical" href="https://guhang2011.github.io/demos/rain-window/">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../fonts.css">
+  <link rel="stylesheet" href="../temperature-lab/lab.css">
+  <link rel="stylesheet" href="rain.css">
+  <script src="../../reader.js?v=reader-v4" defer></script>
+  <script src="../../academic.js?v=reader-v4" defer></script>
+  <script type="module" src="rain.mjs"></script>
+</head>
+<body>
+  <header><nav class="wrap">
+    <a class="brand" href="../../#home-lab">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1256c5"/><path d="M4 21l7-7 5 5 10-11M4 26l7-6 5 4 10-9" stroke="white" stroke-width="2" fill="none"/></svg>
+      <span data-zh="顾航" data-en="Hang Gu">顾航</span>
+    </a>
+    <a href="../temperature-lab/jiangsu/" class="directory" data-zh="气温回算" data-en="Temperature">气温回算</a>
+    <a href="../../notebook/rain-window.html" data-zh="实验笔记" data-en="Field notes">实验笔记</a>
+    <div class="settings">
+      <select data-directory-theme aria-label="外观" data-zh-label="外观" data-en-label="Appearance">
+        <option value="system" data-zh="自动" data-en="Auto">自动</option><option value="light" data-zh="浅色" data-en="Light">浅色</option><option value="dark" data-zh="深色" data-en="Dark">深色</option>
+      </select>
+      <button data-language="zh" lang="zh-CN" aria-label="中文">中</button>
+      <button data-language="en" lang="en" aria-label="English">EN</button>
+    </div>
+  </nav></header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <p class="eyebrow" data-zh="南京附近　/　2024 全年　/　ERA5" data-en="NANJING　/　2024　/　ERA5">南京附近　/　2024 全年　/　ERA5</p>
+        <h1 data-zh="南京降水提醒实验" data-en="Nanjing precipitation alerts">南京降水提醒实验</h1>
+      </div>
+      <p class="lead" data-zh="接下来 6 小时的降水量会达到 1 毫米吗？比较 10% 和 30% 两种阈值，看看多发的提醒里有多少次真的达标。" data-en="Will the next six hours bring at least 1 mm of precipitation? Compare the 10% and 30% thresholds and count the extra alerts that caught an event.">接下来 6 小时的降水量会达到 1 毫米吗？比较 10% 和 30% 两种阈值，看看多发的提醒里有多少次真的达标。</p>
+    </div>
+    <p id="loading" role="status"><span data-zh="正在读取历史降水记录…" data-en="Loading precipitation records…">正在读取历史降水记录…</span></p>
+    <noscript>本页需要 JavaScript。Please enable JavaScript or read the study below.</noscript>
+    <p id="error" hidden role="alert"><span data-zh="无法载入降水记录。" data-en="Could not load the data.">无法载入降水记录。</span> <button id="retry" data-zh="重试" data-en="Retry">重试</button></p>
+    <div id="lab" hidden>
+      <div class="rule">
+        <label for="threshold"><span data-zh="提醒阈值" data-en="Alert threshold">提醒阈值</span> <strong id="pct"></strong></label>
+        <input type="range" id="threshold" min="0" max="100" step="1" value="10" aria-describedby="meaning">
+        <div class="presets">
+          <button data-cut="10">10%</button><button data-cut="30">30%</button><button data-cut="50">50%</button>
+        </div>
+        <button id="csv"><span data-zh="导出全年 CSV" data-en="Export CSV">导出全年 CSV</span> ↓</button>
+      </div>
+      <p id="meaning" class="hint" data-zh="估计概率达到阈值就提醒。全年 1,464 个时段中，224 个时段的降水量达到 1 毫米。" data-en="An alert fires at or above the threshold. Of 1,464 windows, 224 reached 1 mm.">估计概率达到阈值就提醒。全年 1,464 个时段中，224 个时段的降水量达到 1 毫米。</p>
+      <div class="scores">
+        <div>
+          <h2><span data-zh="实际达标的时段" data-en="Actual events">实际达标的时段</span> <strong id="recall"></strong></h2>
+          <div class="bar" aria-hidden="true"><b id="recall-bar"></b></div>
+          <div class="split"><span id="hits"></span><span id="misses"></span></div>
+        </div>
+        <div>
+          <h2><span data-zh="发出提醒的时段" data-en="Alerts issued">发出提醒的时段</span> <strong id="precision"></strong></h2>
+          <div class="bar" aria-hidden="true"><b id="precision-bar"></b></div>
+          <div class="split"><span id="detected"></span><span id="false"></span></div>
+        </div>
+      </div>
+      <p id="delta" role="status"></p>
+      <section class="comparison" aria-labelledby="profile">
+        <div>
+          <div class="plot-title">
+            <h2 id="profile" data-zh="随后 6 小时的累计降水" data-en="Precipitation after issue">随后 6 小时的累计降水</h2>
+            <span>mm</span>
+          </div>
+          <div id="legend"><span id="key-a"></span><span id="key-b"></span><span id="limit-key" data-zh="1 mm" data-en="1 mm">1 mm</span></div>
+          <div id="plot-area"><svg id="trace" role="img" xmlns="http://www.w3.org/2000/svg"></svg></div>
+          <details id="raw"><summary><span data-zh="查看逐小时累计值（毫米）" data-en="Hourly totals (mm)">查看逐小时累计值（毫米）</span></summary><table id="hours"></table></details>
+        </div>
+        <div class="compare-inputs">
+          <div class="plot-title">
+            <h2 data-zh="选两个时段对照" data-en="Compare two windows">选两个时段对照</h2>
+            <button id="reset" data-zh="还原示例" data-en="Reset">还原示例</button>
+          </div>
+          <p class="hint" data-zh="起报日期与时间均为北京时间。" data-en="Issue dates and times are UTC+8.">起报日期与时间均为北京时间。</p>
+          <div class="sample" id="sample-a">
+            <div class="pick">
+              <strong>A</strong>
+              <input type="date" min="2024-01-01" max="2024-12-31" id="date-a" aria-label="A 起报日期" data-zh-label="A 起报日期" data-en-label="Issue date A">
+              <select id="hour-a" aria-label="A 起报时间" data-zh-label="A 起报时间" data-en-label="Issue hour A">
+                <option value="00">00:00</option><option value="06">06:00</option><option value="12">12:00</option><option value="18">18:00</option>
+              </select>
+              <span id="result-a"></span>
+            </div>
+            <p id="stats-a"></p>
+          </div>
+          <div class="sample" id="sample-b">
+            <div class="pick">
+              <strong>B</strong>
+              <input type="date" min="2024-01-01" max="2024-12-31" id="date-b" aria-label="B 起报日期" data-zh-label="B 起报日期" data-en-label="Issue date B">
+              <select id="hour-b" aria-label="B 起报时间" data-zh-label="B 起报时间" data-en-label="Issue hour B">
+                <option value="00">00:00</option><option value="06">06:00</option><option value="12">12:00</option><option value="18">18:00</option>
+              </select>
+              <span id="result-b"></span>
+            </div>
+            <p id="stats-b"></p>
+          </div>
+          <p id="why"></p>
+        </div>
+      </section>
+      <section class="method">
+        <div>
+          <h2 data-zh="为什么拖动滑块，数字有时不变？" data-en="Why do the counts sometimes stay put?">为什么拖动滑块，数字有时不变？</h2>
+          <p data-zh="按过去 6 小时的降水量把 2022 和 2023 年的 2,920 个时段分成五组。每组中，随后 6 小时降水达标的比例就是这组的估计概率。" data-en="The 2,920 windows in 2022–23 fall into five groups by precipitation in the previous six hours. Each group’s event rate in the next six hours supplies its estimated probability.">按过去 6 小时的降水量把 2022 和 2023 年的 2,920 个时段分成五组。每组中，随后 6 小时降水达标的比例就是这组的估计概率。</p>
+          <p data-zh="例如，过去降了 0.1 至 0.9 毫米的 367 次里，有 95 次随后达标。95 ÷ 367 约为 25.89%。阈值从 25% 升到 26% 时，这一组才会停止提醒。" data-en="In the 0.1–0.9 mm group, 95 of 367 windows were followed by an event. That gives 25.89%. Raising the threshold from 25% to 26% switches off alerts for that group.">例如，过去降了 0.1 至 0.9 毫米的 367 次里，有 95 次随后达标。95 ÷ 367 约为 25.89%。阈值从 25% 升到 26% 时，这一组才会停止提醒。</p>
+          <a class="read" href="../../notebook/rain-window.html" data-zh="读笔记 · 197 次额外提醒，少漏报几次？ →" data-en="Read the note on 197 extra alerts →">读笔记 · 197 次额外提醒，少漏报几次？ →</a>
+        </div>
+        <table id="bands">
+          <caption data-zh="按过去 6 小时降水量分组" data-en="Grouped by preceding six-hour precipitation">按过去 6 小时降水量分组</caption>
+          <thead><tr><th scope="col" data-zh="毫米" data-en="mm">毫米</th><th scope="col" data-zh="2022–23 达标" data-en="2022–23 events">2022–23 达标</th><th scope="col" data-zh="估计概率" data-en="Estimate">估计概率</th><th scope="col" data-zh="提醒" data-en="Alert">提醒</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap">
+    <p data-zh="南京附近单个网格（32.00°N，118.75°E）的总降水，含雪的水当量。每天 00、06、12、18 时起报，最后一个时段截至 2025 年 1 月 1 日 00 时。回算假设资料即时可用，不能用于实时预警。" data-en="Total precipitation includes snow water equivalent at one grid point near Nanjing (32.00°N, 118.75°E). Issue hours are 00, 06, 12 and 18 (UTC+8). The last window ends at 00:00 on 1 January 2025. This replay assumes instant data availability and is unsuitable for live warnings.">南京附近单个网格（32.00°N，118.75°E）的总降水，含雪的水当量。每天 00、06、12、18 时起报，最后一个时段截至 2025 年 1 月 1 日 00 时。回算假设资料即时可用，不能用于实时预警。</p>
+    <p><span data-zh="数据经整理与计算，来源为" data-en="Data processed from">数据经整理与计算，来源为</span> <a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://doi.org/10.24381/cds.adbb2d47">ERA5 / C3S / ECMWF</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+    <p class="links"><a href="https://github.com/GuHang2011/GuHang2011.github.io/tree/main/demos/rain-window" data-zh="Python 代码与复算" data-en="Python &amp; verification">Python 代码与复算</a><a href="../../notebook/rain-window.html" data-zh="实验笔记" data-en="Study note">实验笔记</a><a href="../../#home-lab" data-zh="回到交互实验" data-en="More experiments">回到交互实验</a></p>
+  </footer>
+</body>
+</html>

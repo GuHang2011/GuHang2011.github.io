@@ -1,9 +1,10 @@
 # Interactive Learning Experiments / 交互学习实验
 
-Small, newly written experiments based on themes found in local study and teaching materials. The temperature lab uses a fixed ERA5 reanalysis sample from [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Other exercises use examples or simulated records as indicated. These examples demonstrate implementation and reasoning; they are not evidence of production deployment or new research results.
+Small, newly written experiments based on themes found in local study and teaching materials. The temperature and precipitation labs use fixed ERA5 reanalysis samples from [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Other exercises use examples or simulated records as indicated. These examples demonstrate implementation and reasoning; they are not evidence of production deployment or new research results.
 
 | Experiment | Online | Code and Notes |
 | --- | --- | --- |
+| 南京降水提醒实验 · Nanjing precipitation alerts | [Compare](https://guhang2011.github.io/demos/rain-window/) | [Code and verification](rain-window/) · [Note](../notebook/rain-window.html) |
 | 江苏 13 城气温回算 · Jiangsu temperature replay | [Replay](https://guhang2011.github.io/demos/temperature-lab/jiangsu/) | [Code and verification](temperature-lab/jiangsu/README.md) · [Note](../notebook/jiangsu-transfer.html) |
 | 气温预报基线实验 · Temperature forecast baselines | [Compare hourly errors](https://guhang2011.github.io/demos/temperature-lab/) · [Five methods](https://guhang2011.github.io/demos/temperature-lab/models/) | [Data and reproduction](temperature-lab/README.md) · [Note](../notebook/temperature-baselines.html) |
 | Agent draft review | [Review a draft](https://guhang2011.github.io/demos/agent-workbench/) | [Workflow and tests](agent-workbench/README.md) |

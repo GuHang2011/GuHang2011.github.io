@@ -2,9 +2,17 @@
 
 [个人主页](https://guhang2011.github.io/) · [项目与演示](https://guhang2011.github.io/projects.html) · [学习笔记](https://guhang2011.github.io/notebook/) · [简历](https://guhang2011.github.io/research/cv.html)
 
-这里整理我的前端与应用开发项目、教学案例和研究记录。先从首页的作物巡检、辅导员协作和配置化表单看起；项目目录收录 17 个项目入口，笔记集有 59 篇中英双语文章。
+这里整理我的前端与应用开发项目、教学案例和研究记录。先从首页的作物巡检、辅导员协作和配置化表单看起；项目目录收录 17 个项目入口，笔记集有 60 篇中英双语文章。
 
-This repository contains my engineering portfolio, project demonstrations and bilingual study notes. The homepage starts with crop inspection, campus collaboration and configurable forms. The directory includes 17 projects; the notebook contains 59 articles.
+This repository contains my engineering portfolio, project demonstrations and bilingual study notes. The homepage starts with crop inspection, campus collaboration and configurable forms. The directory includes 17 projects; the notebook contains 60 articles.
+
+## 南京降水提醒实验 · How many extra alerts were useful?
+
+[调整阈值](https://guhang2011.github.io/demos/rain-window/) · [两次午后降水](https://guhang2011.github.io/notebook/rain-window.html) · [复算代码和数据](demos/rain-window/)
+
+用南京附近一个网格 2022–2023 年的降水记录估计概率，再回看 2024 年的 1,464 个时段。提醒阈值从 30% 降至 10% 后，少漏报 48 次，增加了 149 次虚警。可导出逐时段结果，查看哪几次提醒改变了判断。
+
+Compare two April afternoons, then check all 1,464 six-hour windows in 2024. Lowering the threshold from 30% to 10% caught 48 more events and added 149 false alarms at this grid point. [Open-Meteo](https://open-meteo.com/) · [ERA5](https://doi.org/10.24381/cds.adbb2d47) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## 江苏 13 城气温回算 · One model, thirteen grid points
 

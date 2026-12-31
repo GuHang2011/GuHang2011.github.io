@@ -1,0 +1,216 @@
+{
+  "slug": "rain-window",
+  "title": {
+    "zh": "多发 197 次提醒，能少漏报几次降水？",
+    "en": "How many misses did 197 extra alerts prevent?"
+  },
+  "summary": {
+    "zh": "南京附近，两个中午之前的逐小时降水记录完全相同。接下来六小时，一天累计 1.9 毫米，另一天只有 0.2 毫米。把提醒阈值从 30% 调到 10%，这两天会一起收到提醒。",
+    "en": "Two April mornings near Nanjing had identical hourly precipitation totals. The next six hours brought 1.9 mm on one day and 0.2 mm on the other. Lowering the alert threshold from 30% to 10% flagged both afternoons."
+  },
+  "category": "models",
+  "kind": "study",
+  "minutes": 5,
+  "date": "2026-12-16",
+  "tags": [
+    "ERA5",
+    "降水概率",
+    "预报检验",
+    "南京",
+    "降雨提醒",
+    "虚警",
+    "漏报",
+    "空报",
+    "阈值",
+    "持续法",
+    "Nanjing",
+    "precipitation",
+    "rain alert",
+    "threshold",
+    "miss",
+    "false alarm",
+    "forecast verification",
+    "persistence"
+  ],
+  "basis": {
+    "zh": "回算采用 Open-Meteo 提供的 ERA5 逐小时总降水量。南京附近取一个网格点（32.00°N，118.75°E），按北京时间每六小时起报一次。用 2022–2023 年的 2,920 个起报时段估计各档频率，2024 年的 1,464 个时段只做检验。4 月的两个例子是在核对全年数据后选的。",
+    "en": "The replay uses hourly ERA5 total precipitation from Open-Meteo at one grid point near Nanjing (32.00°N, 118.75°E). The rule uses 2,920 issue times in 2022–23 to estimate frequencies and 1,464 in 2024 for evaluation. All times are UTC+8. The two April examples were chosen after reviewing the year."
+  },
+  "sections": [
+    {
+      "id": "april",
+      "title": {
+        "zh": "4 月 23 日和 26 日的中午",
+        "en": "Two afternoons in April"
+      },
+      "paragraphs": [
+        {
+          "zh": "2024 年 4 月 23 日，从早上六点到中午十二点，南京附近这处网格前五个小时的降水量都是零，最后一小时有 0.1 毫米。三天后，同一时段的六个数一模一样。",
+          "en": "On 23 April 2024, the grid point near Nanjing recorded no precipitation in the first five hours after 06:00 and 0.1 mm in the hour ending at noon. Three days later, all six values matched exactly."
+        },
+        {
+          "zh": "假设中午要决定发不发提醒，约定接下来六小时累计降水达到 1 毫米就算达标。到傍晚六点，23 日累计 1.9 毫米，26 日只有 0.2 毫米。如果两天都发，23 日算命中，26 日算虚警。虚警的那天也有降水。",
+          "en": "At noon, the question is whether the next six hours will bring at least 1 mm. By 18:00 the totals were 1.9 mm on the 23rd and 0.2 mm on the 26th. An alert on both days would give one hit and one false alarm. Even the false alarm had some precipitation."
+        },
+        {
+          "zh": "这里统计总降水量，雪也按水当量计入。1 毫米是这次练习划的线，全程固定。",
+          "en": "Total precipitation includes the water equivalent of snow. The 1 mm event definition stays fixed throughout this exercise."
+        }
+      ],
+      "demo": {
+        "url": "../demos/rain-window/?threshold=10&date=2024-04-23&hour=12",
+        "label": {
+          "zh": "看 4 月 23 日中午的这次命中",
+          "en": "Inspect the hit at noon on 23 April"
+        }
+      }
+    },
+    {
+      "id": "probability",
+      "title": {
+        "zh": "为什么两次都给出 25.9%？",
+        "en": "Why did both get 25.9%?"
+      },
+      "paragraphs": [
+        {
+          "zh": "每天零点、六点、十二点和十八点，把刚过去六小时的降水量加起来，分成五档。按数据的 0.1 毫米精度，五档分别是 0、0.1–0.9、1.0–2.9、3.0–9.9 和 10 毫米及以上。",
+          "en": "At 00:00, 06:00, 12:00 and 18:00, add up the previous six hours. In tenths of a millimetre, the five groups are 0, 1–9, 10–29, 30–99 and 100 or more."
+        },
+        {
+          "zh": "2022 和 2023 年共有 367 次落在第二档，其中 95 次在随后六小时达标。95 ÷ 367 约为 25.9%。把这张频率表用到 2024 年，两个中午都查到同一个数。",
+          "en": "In 2022 and 2023, 367 windows fell in the second group. The following six hours reached 1 mm in 95 of them. That gives 95 ÷ 367, or about 25.9%. Applying the same table to 2024 gives this estimate for both afternoons."
+        },
+        {
+          "zh": "页面上的百分比决定要不要发提醒。把它从 30% 调到 10%，25.9% 就过了线。试着调到 20%，结果仍然一样。五档只给出五个概率，滑块跨过其中一个，提醒名单才会变。",
+          "en": "An alert goes out when the estimate meets or exceeds the selected percentage. The 25.9% estimate falls short of 30% but clears 10%. Try 20% and the same windows still qualify. The list changes only when the slider crosses one of the five estimated probabilities."
+        }
+      ],
+      "demo": {
+        "url": "../demos/rain-window/?threshold=10&date=2024-04-26&hour=12",
+        "label": {
+          "zh": "看 4 月 26 日的虚警，把阈值调回 30%",
+          "en": "Inspect the false alarm on 26 April and switch back to 30%"
+        }
+      }
+    },
+    {
+      "id": "extra",
+      "title": {
+        "zh": "把多出来的提醒单独数一遍",
+        "en": "Counting just the extra alerts"
+      },
+      "paragraphs": [
+        {
+          "zh": "2024 年有 1,464 个起报时段，随后六小时达标的有 224 个。阈值设为 30% 时，恰好也发出 224 次提醒。两个总数一样，逐条对上时间的却只有 139 次。漏报 85 次，虚警也有 85 次。",
+          "en": "Of the 1,464 issue times in 2024, 224 were followed by at least 1 mm. A 30% cutoff happened to produce exactly 224 alerts. Only 139 aligned with events, leaving 85 misses and 85 false alarms."
+        },
+        {
+          "zh": "阈值降到 10%，提醒增至 421 次。多出来的 197 次，全是前六小时降水量在 0.1–0.9 毫米之间的时段。48 次达标，149 次没有。全年漏报从 85 次降到 37 次，虚警从 85 次增到 234 次。",
+          "en": "At 10% the total grew to 421 alerts. All 197 additions came from the 0.1–0.9 mm group. Of these, 48 reached 1 mm in the next six hours and 149 fell short. Misses fell from 85 to 37, while false alarms rose from 85 to 234."
+        },
+        {
+          "zh": "如果把一次虚警的代价记作 1，漏报一次记作 3，少漏报 48 次省下 144，却要多付 149。把漏报代价改成 4，省下的就变成 192。只在这两种设置里选，答案已经变了。",
+          "en": "Give a false alarm a cost of 1 and a miss a cost of 3. Preventing 48 misses saves 144, less than the 149 spent on additional false alarms. Set the cost of a miss to 4 and the saving becomes 192. That flips the choice between these two settings."
+        }
+      ],
+      "demo": {
+        "url": "../demos/rain-window/?threshold=30&date=2024-04-23&hour=12",
+        "label": {
+          "zh": "从 30% 开始，对照全年漏报和虚警",
+          "en": "Start at 30% and compare the annual counts"
+        }
+      }
+    },
+    {
+      "id": "baseline",
+      "title": {
+        "zh": "30% 和持续法为什么会打平？",
+        "en": "Why did 30% tie persistence?"
+      },
+      "paragraphs": [
+        {
+          "zh": "持续法只看上一段有没有达标，上一段达到 1 毫米就提醒下一段。用前两年的数据算，五档概率依次约为 3.2%、25.9%、46.4%、65.2% 和 80.8%。30% 刚好落在第二档与第三档之间，选中的也正是过去六小时达到 1 毫米的那三档。",
+          "en": "Persistence issues an alert if the previous six hours reached 1 mm. The five estimates from the preceding two years are about 3.2%, 25.9%, 46.4%, 65.2% and 80.8%. A cutoff of 30% falls between the second and third estimates, so it selects exactly the three groups with at least 1 mm in the previous six hours."
+        },
+        {
+          "zh": "这样一来，两种办法连哪一次漏报都完全相同。要分开 4 月那两个下午，光调阈值没用。下次可以试着加入起报前附近网格的降水，再用新一年的资料检验。",
+          "en": "The two rules even miss the same individual windows. No cutoff can separate those April afternoons. One follow-up would add precipitation from nearby grid points available before noon and test the change on another year."
+        }
+      ]
+    },
+    {
+      "id": "recheck",
+      "title": {
+        "zh": "用 Python 找出这 197 次",
+        "en": "Find the 197 windows in Python"
+      },
+      "paragraphs": [
+        {
+          "zh": "把文末的 data.json 放到脚本旁，在该目录运行。文件里 1 代表 0.1 毫米。每个整点记的是此前一小时的累计量，所以中午十二点这条计入过去，下午一点这条才开始算未来。",
+          "en": "Save data.json next to the script and run it from that directory. Each unit is 0.1 mm. The value stamped noon covers the preceding hour and belongs to the past. The first future value is stamped 13:00."
+        },
+        {
+          "zh": "输出依次为新增提醒数、减少的漏报数和增加的虚警数，应当得到 197、48、149。",
+          "en": "The output gives additional alerts, misses avoided and extra false alarms, in that order. Expect 197, 48 and 149."
+        }
+      ],
+      "code": {
+        "language": "Python 3",
+        "text": "import json\nfrom datetime import datetime\nfrom pathlib import Path\n\ndata = json.loads(Path('data.json').read_bytes())\nv = data['values']\nstart = datetime.fromisoformat(data['start'])\nfirst = (datetime(2024, 1, 1) - start).days * 24\nextra = []\nfor i in range(first, first + 366 * 24, 6):\n    past = sum(v[i-5:i+1])\n    if 1 <= past <= 9:\n        extra.append(sum(v[i+1:i+7]) >= 10)\n\nhits = sum(extra)\nprint(len(extra), hits, len(extra) - hits)"
+      },
+      "callout": {
+        "zh": "这里用再分析资料回看一个网格点，假设起报时能立即拿到上一小时的数据。相邻时段可能属于同一场降水。48 是多命中的六小时时段数，不能据此说提前识别了 48 场独立天气过程。",
+        "en": "This replay assumes immediate access to the latest hour of reanalysis at a single grid point. Several adjacent windows may belong to one weather system. The 48 extra hits count six-hour windows, so they cannot establish that 48 separate storms were identified."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "url": "../demos/rain-window/data.json",
+      "label": {
+        "zh": "data.json · 逐小时降水量、坐标与原始请求",
+        "en": "data.json · Hourly precipitation, coordinates and source query"
+      }
+    },
+    {
+      "url": "https://github.com/GuHang2011/GuHang2011.github.io/tree/main/demos/rain-window",
+      "label": {
+        "zh": "GitHub · 下载脚本、频率表与全年结果复算",
+        "en": "GitHub · Download script, frequency estimates and full-year checks"
+      }
+    },
+    {
+      "url": "https://open-meteo.com/",
+      "label": {
+        "zh": "气象数据由 Open-Meteo 提供，本文按六小时汇总并计算频率",
+        "en": "Weather data by Open-Meteo, aggregated here into six-hour totals and frequencies"
+      }
+    },
+    {
+      "url": "https://open-meteo.com/en/docs/historical-weather-api",
+      "label": {
+        "zh": "Open-Meteo · 历史天气接口与降水量时间定义",
+        "en": "Open-Meteo · Historical Weather API and precipitation intervals"
+      }
+    },
+    {
+      "url": "https://doi.org/10.24381/cds.adbb2d47",
+      "label": {
+        "zh": "C3S / ECMWF · Hersbach 等，ERA5 逐小时单层再分析资料",
+        "en": "C3S / ECMWF · Hersbach et al., ERA5 hourly data on single levels"
+      }
+    },
+    {
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "label": {
+        "zh": "气象数据许可 CC BY 4.0",
+        "en": "Weather data licence CC BY 4.0"
+      }
+    }
+  ],
+  "related": [
+    "rain-forecast-verification",
+    "bayes-rain-alerts",
+    "jiangsu-transfer"
+  ]
+}

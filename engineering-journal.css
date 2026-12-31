@@ -263,3 +263,44 @@ html[lang^=zh] .folio-home .intro-bio {word-break:keep-all;overflow-wrap:anywher
  .folio-home .city-chart .scale i {width:39px}
  .folio-home .city-chart figcaption {padding-right:30px}
 }
+
+/* The two April examples from the precipitation replay. */
+.folio-home .rain-feature {
+ --stream:#007662;display:grid;grid-template-columns:1.16fr 1fr;align-items:center;
+ gap:clamp(32px,6vw,86px);margin-bottom:24px;padding:24px 0 12px;
+ border-top:2px solid var(--marine);scroll-margin-top:100px;font-variant-numeric:tabular-nums
+}
+:root[data-reader-theme=dark] .folio-home .rain-feature {--stream:#67dac2}
+.folio-home .rain-feature :is(figure,p,h3) {min-width:0;margin:0}
+.folio-home .rain-feature p {color:var(--muted);font-size:16px;line-height:1.85}
+.folio-home .rain-feature p.rain-date {color:var(--marine);font-size:14px;font-weight:600;letter-spacing:.04em}
+.folio-home .rain-feature h3 {font-size:clamp(22px,2.15vw,29px);margin:6px 0 10px;line-height:1.42;text-wrap:balance}
+.folio-home .rain-actions {display:flex;align-items:center;gap:4px 22px;flex-wrap:wrap;font-size:16px;font-weight:600;margin-top:12px}
+.folio-home .rain-actions a {display:flex;align-items:center;min-height:40px}
+.folio-home .rain-feature a {text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;color:var(--accent)}
+.folio-home .rain-feature a:hover {text-decoration-thickness:2px}
+.folio-home .rain-feature .line-0 {color:var(--accent)}
+.folio-home .rain-feature .line-1 {color:var(--stream)}
+.folio-home .rain-feature svg {display:block;width:100%;margin:4px auto}
+.folio-home .rain-feature .rain-grid {stroke:var(--line);stroke-width:1}
+.folio-home .rain-feature polygon {fill:currentColor;opacity:.08}
+.folio-home .rain-feature polyline {fill:none;stroke:currentColor;stroke-width:2.8;stroke-linejoin:round}
+.folio-home .rain-feature .line-1 polyline {stroke-dasharray:7 4}
+.folio-home .rain-feature circle {fill:currentColor}
+.folio-home .rain-feature text {fill:currentColor;font-size:15px;font-weight:600}
+.folio-home .rain-feature text.rain-axis {fill:var(--muted);font-size:13px;font-weight:400}
+.folio-home .rain-key {display:flex;align-items:center;gap:6px 14px;font-size:14px;flex-wrap:wrap}
+.folio-home .rain-key strong {margin-right:auto}
+.folio-home .rain-key span:before {content:"";display:inline-block;width:16px;vertical-align:middle;border-top:3px solid;margin-right:5px}
+.folio-home .rain-key .line-1:before {border-top-style:dashed}
+.folio-home .rain-feature figcaption {font-size:13px;color:var(--muted);line-height:1.7}
+@media(max-width:860px){
+ .folio-home .rain-feature {grid-template-columns:1fr;gap:16px}
+ .folio-home .rain-feature figure {width:min(100%,520px);margin-inline:auto}
+}
+@media(max-width:520px) {
+ .folio-home .rain-actions,.folio-home .rain-feature p {font-size:15px}
+ .folio-home .rain-key {font-size:13px;gap:5px 10px}
+ .folio-home .rain-feature text {font-size:17px}
+ .folio-home .rain-feature text.rain-axis {font-size:16px}
+}
