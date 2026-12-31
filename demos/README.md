@@ -4,6 +4,7 @@ Small, newly written experiments based on themes found in local study and teachi
 
 | Experiment | Online | Code and Notes |
 | --- | --- | --- |
+| 气温预报的输入消融实验 · Temperature feature ablation | [Compare](https://guhang2011.github.io/demos/temperature-lab/ablation/) | [Training and verification](temperature-lab/ablation/) · [Note](../notebook/temperature-ablation.html) |
 | 南京降水提醒实验 · Nanjing precipitation alerts | [Compare](https://guhang2011.github.io/demos/rain-window/) | [Code and verification](rain-window/) · [Note](../notebook/rain-window.html) |
 | 江苏 13 城气温回算 · Jiangsu temperature replay | [Replay](https://guhang2011.github.io/demos/temperature-lab/jiangsu/) | [Code and verification](temperature-lab/jiangsu/README.md) · [Note](../notebook/jiangsu-transfer.html) |
 | 气温预报基线实验 · Temperature forecast baselines | [Compare hourly errors](https://guhang2011.github.io/demos/temperature-lab/) · [Five methods](https://guhang2011.github.io/demos/temperature-lab/models/) | [Data and reproduction](temperature-lab/README.md) · [Note](../notebook/temperature-baselines.html) |

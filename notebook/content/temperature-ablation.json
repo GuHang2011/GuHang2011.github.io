@@ -1,0 +1,242 @@
+{
+  "slug": "temperature-ablation",
+  "title": {
+    "zh": "预报六小时后的气温，知道现在几点有多大用？",
+    "en": "How much does the hour help a six-hour temperature forecast?"
+  },
+  "summary": {
+    "zh": "南京附近有两次起报气温都是 8.6 °C。六小时后，一次降到 3.5 °C，一次升到 19.3 °C。把起报时刻告诉模型，它能分清这两次吗？",
+    "en": "Two forecasts near Nanjing started at 8.6 °C. Six hours later the temperature had fallen to 3.5 °C in one case and risen to 19.3 °C in the other. Could the time of day help a model tell them apart?"
+  },
+  "category": "models",
+  "kind": "study",
+  "minutes": 5,
+  "date": "2026-12-16",
+  "tags": [
+    "随机森林",
+    "特征消融",
+    "气温预报",
+    "消融实验",
+    "输入消融",
+    "南京",
+    "起报时刻",
+    "时间特征",
+    "特征重要性",
+    "ERA5",
+    "MAE",
+    "random forest",
+    "feature ablation",
+    "temperature forecast",
+    "Nanjing",
+    "time of day",
+    "clock",
+    "issue hour"
+  ],
+  "basis": {
+    "zh": "沿用南京附近同一处 ERA5 网格（32.00°N，118.75°E）的 2 米气温。训练使用 2023 年的 8,725 个样本。四组随机森林各 100 棵树，叶节点至少 5 个样本。主结果取随机种子 42，另用 7 和 2024 检查。目标时刻为 2024 年 2 月 1 日至 24 日的每个整点，时间均为北京时间。例子在查看结果后选取。",
+    "en": "Hourly ERA5 2 m temperatures at one grid point near Nanjing (32.00°N, 118.75°E). Each forest used 8,725 examples from 2023, 100 trees and at least five samples per leaf. The main run used seed 42, with checks at seeds 7 and 2024. Targets were the hours of 1–24 February 2024, UTC+8. Examples were selected after reviewing the results."
+  },
+  "sections": [
+    {
+      "id": "same-temperature",
+      "title": {
+        "zh": "两个 8.6 °C，一个在晚上，一个在清晨",
+        "en": "The same 8.6 °C at night and in the morning"
+      },
+      "paragraphs": [
+        {
+          "zh": "2 月 10 日晚上九点，气温 8.6 °C。到 11 日凌晨三点，气温只有 3.5 °C。过了几天，14 日早上六点又是 8.6 °C，这回到中午升到了 19.3 °C。",
+          "en": "At 21:00 on 10 February it was 8.6 °C. By 03:00 the next day the temperature was down to 3.5 °C. At 06:00 on 14 February it was 8.6 °C again. By noon it was 19.3 °C."
+        },
+        {
+          "zh": "只给随机森林一个输入，也就是起报时的气温，它两次都报了 8.73 °C。两条记录送进每棵树，走的都是同一条路。就算再加一百棵树，两个相同的输入仍然只能得到同一个答案。",
+          "en": "A random forest given only the starting temperature forecast 8.73 °C both times. Identical inputs follow the same path through each tree. Another hundred trees would still have to give both cases the same answer."
+        }
+      ],
+      "demo": {
+        "url": "../demos/temperature-lab/ablation/?model=instant&day=11&hour=3",
+        "label": {
+          "zh": "看 11 日凌晨三点，只有起报气温时预报偏高多少",
+          "en": "Inspect the overnight error at 03:00 on 11 February"
+        }
+      }
+    },
+    {
+      "id": "clock",
+      "title": {
+        "zh": "给模型加一只钟",
+        "en": "Adding the time of day"
+      },
+      "paragraphs": [
+        {
+          "zh": "把起报小时换成钟面上的两个坐标，用 sin(2πh/24) 和 cos(2πh/24) 表示。这样午夜前后隔一个小时，在钟面上也只差一小格。",
+          "en": "Encode the issue hour h as two coordinates on a 24-hour clock, sin(2πh/24) and cos(2πh/24). That keeps 23:00 and midnight one step apart."
+        },
+        {
+          "zh": "保留起报气温，再加这两个数，重新训练。凌晨三点的预报变成 5.40 °C，中午的预报变成 14.14 °C。升降方向都对了，可中午那次仍然低估了 5.16 °C。",
+          "en": "After refitting with the starting temperature and those two coordinates, the forecasts were 5.40 °C overnight and 14.14 °C at noon. Both changes had the right sign. The noon forecast still fell short by 5.16 °C."
+        },
+        {
+          "zh": "再把起报之前的 23 个整点补上，完整模型对这两个时刻分别报了 4.57 °C 和 18.27 °C。这里每换一组输入，都从头训练，学习未来六小时升降多少度，再加回起报气温。",
+          "en": "Adding the 23 earlier hourly readings gave forecasts of 4.57 °C and 18.27 °C. Every input combination gets a fresh fit. The forest learns the six-hour change, which is added to the starting temperature."
+        }
+      ],
+      "demo": {
+        "url": "../demos/temperature-lab/ablation/?model=short&day=14&hour=12",
+        "label": {
+          "zh": "对照 14 日中午，补上前 23 个整点改变了多少",
+          "en": "Compare the noon forecasts on 14 February with and without the earlier readings"
+        }
+      }
+    },
+    {
+      "id": "pairs",
+      "title": {
+        "zh": "两种情况下，时刻能帮上多大忙？",
+        "en": "How much does a clock help in each case?"
+      },
+      "paragraphs": [
+        {
+          "zh": "要单独看时刻的作用，得先固定给模型多少条气温。把 576 个预报时刻一一对齐，每次都算预报和参考气温相差多少度，再取平均，得到平均绝对误差（MAE）。",
+          "en": "To isolate the change from adding the clock, hold the number of temperature readings fixed. Align all 576 forecasts by target hour and average the absolute differences from the reference to get mean absolute error (MAE)."
+        },
+        {
+          "zh": "下列差值都先用原始精度计算，最后再取三位小数。两组里，加上时刻后都有 13 天的日 MAE 更低。只数赢了几天，看不出两组相差这么多。",
+          "en": "The differences below use full precision before rounding. In each comparison the clock lowered daily MAE on 13 of 24 days. Counting wins alone hides the difference in size."
+        }
+      ],
+      "bullets": [
+        {
+          "zh": "只给一条气温。加时刻后，MAE 从 3.491 降到 2.596 °C，少了 0.895 °C。",
+          "en": "One temperature reading. Adding the clock reduced MAE from 3.491 to 2.596 °C, a drop of 0.895 °C."
+        },
+        {
+          "zh": "给足 24 条气温。加时刻后，MAE 从 1.782 降到 1.692 °C，少了 0.091 °C。",
+          "en": "All 24 readings. Adding the clock reduced MAE from 1.782 to 1.692 °C, a drop of 0.091 °C."
+        }
+      ],
+      "callout": {
+        "zh": "一种解释是，过去一天的升降走势已经给了模型一些昼夜线索。这次比较只能量出加时刻以后误差变了多少，还无法确认模型具体学到了什么。",
+        "en": "The shape of a day’s temperature history may already give the forest clues about the daily cycle. These comparisons measure the change in error. They cannot tell us which cues the forest actually learned."
+      }
+    },
+    {
+      "id": "morning",
+      "title": {
+        "zh": "2 月 15 日上午十点，去掉时刻反而好些",
+        "en": "At 10:00 on 15 February, dropping the clock helped"
+      },
+      "paragraphs": [
+        {
+          "zh": "这天凌晨四点是 12.3 °C，上午十点已经降到 4.6 °C。看同样的 24 条气温，完整模型报 21.38 °C，去掉时刻后报 17.74 °C。两次都把降温报成了升温，后者少错了 3.64 °C。",
+          "en": "The temperature fell from 12.3 °C at 04:00 to 4.6 °C at 10:00. With the same 24 readings, the full model forecast 21.38 °C and the model without the clock forecast 17.74 °C. Both predicted warming, but the latter missed by 3.64 °C less."
+        }
+      ],
+      "demo": {
+        "url": "../demos/temperature-lab/ablation/?model=noClock&day=15&hour=10",
+        "label": {
+          "zh": "核对 15 日上午十点的两次高估",
+          "en": "Check the two overestimates at 10:00"
+        }
+      }
+    },
+    {
+      "id": "evening",
+      "title": {
+        "zh": "到晚上十点，结论变了",
+        "en": "By 22:00 the comparison had reversed"
+      },
+      "paragraphs": [
+        {
+          "zh": "晚上十点，参考气温是 4.0 °C。完整模型报 5.43 °C，去掉时刻后报 13.73 °C。这一小时就多错了 8.30 °C。算完当天 24 个整点，去掉时刻使日 MAE 增加了 0.819 °C。",
+          "en": "At 22:00 the reference was 4.0 °C. The full model forecast 5.43 °C, compared with 13.73 °C without the clock. Removing it added 8.30 °C of error in that hour alone and raised MAE by 0.819 °C across the whole day."
+        },
+        {
+          "zh": "如果只截上午那一张图，很容易把一个小时的结果当成改模型的理由。下次遇到特别离谱的预报，我会把当天其余 23 个小时也列出来，看看同一次改动在哪些时候帮了忙，又在哪些时候添了乱。",
+          "en": "A screenshot from that morning could make dropping the clock look like an obvious fix. When one forecast looks wildly wrong, I’d check the other 23 hours of that day to see when the same change helps and when it hurts."
+        }
+      ],
+      "demo": {
+        "url": "../demos/temperature-lab/ablation/?model=noClock&day=15&hour=22",
+        "label": {
+          "zh": "跳到同一天晚上十点，核对全天误差",
+          "en": "Jump to 22:00 and compare the daily errors"
+        }
+      }
+    },
+    {
+      "id": "recheck",
+      "title": {
+        "zh": "用 Python 复算两组差值",
+        "en": "Recheck both comparisons in Python"
+      },
+      "paragraphs": [
+        {
+          "zh": "下载文末的 results.json，在同一目录运行。每行输出依次是去掉时刻的版本、保留时刻的版本、加时刻后 MAE 减少了多少度，以及日 MAE 下降的天数。",
+          "en": "Download results.json below and run this in the same directory. Each line gives the model without the clock, the model with it, the reduction in MAE in °C and the number of days with lower MAE."
+        },
+        {
+          "zh": "换用随机种子 7 和 2024，只有一条气温时，加时刻带来的改善分别为 0.903 和 0.910 °C。已有 24 条气温时，分别是 0.075 和 0.103 °C。换种子只能检查训练随机性，天气还是同一段天气。",
+          "en": "With seeds 7 and 2024 the clock reduced MAE by 0.903 and 0.910 °C with one reading, and 0.075 and 0.103 °C with 24 readings. The seeds change the fitting randomness. The weather stays the same."
+        }
+      ],
+      "code": {
+        "language": "Python 3",
+        "text": "import json\nfrom pathlib import Path\nfrom statistics import mean\n\nrows = json.loads(Path(\"results.json\").read_bytes())[\"rows\"]\nassert len(rows) == 24 * 24\n\ndef error(r, key):\n    return abs(r[key] - r[\"actual\"])\n\nfor off, on in [(\"instant\", \"short\"), (\"noClock\", \"full\")]:\n    diff = [error(r, off) - error(r, on) for r in rows]\n    days = [mean(diff[i:i+24]) for i in range(0, len(diff), 24)]\n    print(off, on, round(mean(diff), 3), sum(d > 0 for d in days))"
+      },
+      "callout": {
+        "zh": "此前的模型对比已经看过这段 2 月资料。相邻预报的输入窗口重叠，576 个时刻也不能视作 576 次独立试验。回算假设起报时气温立即可用。判断这组输入能否用于其他季节，还要留一段从未看过的资料再试。",
+        "en": "The earlier model comparison already used this February period. Overlapping input windows mean these 576 hours cannot be treated as independent trials. The replay assumes temperatures are available immediately. Other seasons need a fresh evaluation on data held back from exploration."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "url": "../demos/temperature-lab/ablation/results.json",
+      "label": {
+        "zh": "results.json · 四组逐小时预报与另外两组随机种子的结果",
+        "en": "results.json · Hourly forecasts and two additional seeds"
+      }
+    },
+    {
+      "url": "https://github.com/GuHang2011/GuHang2011.github.io/tree/main/demos/temperature-lab/ablation",
+      "label": {
+        "zh": "GitHub · 四组输入的训练与复算脚本",
+        "en": "GitHub · Training and verification scripts"
+      }
+    },
+    {
+      "url": "../demos/temperature-lab/models/series.json",
+      "label": {
+        "zh": "series.json · 南京附近逐小时气温与原始查询",
+        "en": "series.json · Hourly temperatures near Nanjing and source query"
+      }
+    },
+    {
+      "url": "https://open-meteo.com/",
+      "label": {
+        "zh": "气象资料由 Open-Meteo 提供，本文整理为逐小时输入窗口并计算预报误差",
+        "en": "Weather data by Open-Meteo, arranged here into hourly input windows and used to calculate forecast errors"
+      }
+    },
+    {
+      "url": "https://doi.org/10.24381/cds.adbb2d47",
+      "label": {
+        "zh": "C3S / ECMWF · Hersbach 等，ERA5 逐小时单层再分析资料",
+        "en": "C3S / ECMWF · Hersbach et al., ERA5 hourly data on single levels"
+      }
+    },
+    {
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "label": {
+        "zh": "气象数据许可 CC BY 4.0",
+        "en": "Weather data licence CC BY 4.0"
+      }
+    }
+  ],
+  "related": [
+    "temperature-models",
+    "jiangsu-transfer",
+    "rain-window"
+  ]
+}

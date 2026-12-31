@@ -1,6 +1,6 @@
 # Learning & project reflections · 学习笔记与项目心得
 
-笔记集共 **60 篇中英双语笔记**。下方保留各批次的历史篇数。
+笔记集共 **61 篇中英双语笔记**。下方保留各批次的历史篇数。
 
 ## 2026-12-21 · 两本书里的降雨提醒
 
@@ -17,6 +17,10 @@
 ## 2026-12-19 · 低代码表单的重复 ID
 
 新增[一个叫 count 的字段，为什么让表单报错？](field-id-collision.html)。在[表单工作台](../demos/low-code-form/#example-count)应用示例草稿，再试空值和数字 0。文中附最小配置、旧版源码和两行浏览器检查代码。笔记集共 **52 篇中英双语笔记**，下方篇数按当时记录保留。
+
+## 2026-12-16 · 气温预报中的起报时刻
+
+[预报六小时后的气温，知道现在几点有多大用？](temperature-ablation.html) 起报气温同为 8.6 °C，六小时后一次降到 3.5 °C，一次升到 19.3 °C。用四组输入分别训练随机森林，再对照 2 月 15 日[上午十点](../demos/temperature-lab/ablation/?model=noClock&day=15&hour=10)和[晚上十点](../demos/temperature-lab/ablation/?model=noClock&day=15&hour=22)的误差。文末附 Python 复算代码。
 
 ## 2026-12-16 · 降水提醒的阈值
 

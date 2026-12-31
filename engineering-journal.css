@@ -304,3 +304,42 @@ html[lang^=zh] .folio-home .intro-bio {word-break:keep-all;overflow-wrap:anywher
  .folio-home .rain-feature text {font-size:17px}
  .folio-home .rain-feature text.rain-axis {font-size:16px}
 }
+
+/* Two ERA5 traces aligned at equal initial temperatures. */
+.folio-home .clock-story {
+ --morning:#ae491e;display:grid;grid-template-columns:1.09fr 1fr;align-items:center;
+ gap:clamp(32px,5.4vw,82px);margin-bottom:28px;padding:20px 0 6px;
+ border-top:2px solid var(--marine);scroll-margin-top:100px;font-variant-numeric:tabular-nums
+}
+:root[data-reader-theme=dark] .folio-home .clock-story {--morning:#ffad79}
+.folio-home .clock-story :is(figure,p,h3) {margin:0;min-width:0}
+.folio-home .clock-story h3 {font-size:clamp(23px,2.25vw,30px);line-height:1.4;margin:8px 0 12px;text-wrap:balance}
+.folio-home .clock-story p {font-size:16px;line-height:1.85;color:var(--muted)}
+.folio-home .clock-story .clock-tag {font-size:14px;letter-spacing:.035em;color:var(--marine);font-weight:600}
+.folio-home .clock-story a {color:var(--accent);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.folio-home .clock-story a:hover {color:var(--accent-hover);text-decoration-thickness:2px}
+.folio-home .clock-story .temp-links {margin-top:10px}
+.folio-home .clock-story .temp-links a {display:inline-flex;min-height:44px;align-items:center}
+.folio-home .clock-story figcaption {font-size:13px;line-height:1.7;color:var(--muted);margin-top:9px}
+.folio-home .clock-story .night {color:var(--accent)}
+.folio-home .clock-story .morning {color:var(--morning)}
+.folio-home .clock-story svg {display:block;width:100%;margin-top:3px;overflow:visible}
+.folio-home .clock-story .temp-grid {stroke:var(--line)}
+.folio-home .clock-story polyline {stroke:currentColor;stroke-width:2.8;fill:none;stroke-linejoin:round}
+.folio-home .clock-story .night polyline {stroke-dasharray:6 3}
+.folio-home .clock-story circle,.folio-home .clock-story text {fill:currentColor;font-size:16px;font-weight:600}
+.folio-home .clock-story .scale {fill:var(--muted);font-size:13px;font-weight:400}
+.folio-home .clock-labels {display:flex;align-items:baseline;gap:4px 16px;flex-wrap:wrap;font-size:14px}
+.folio-home .clock-labels strong {margin-right:auto}
+.folio-home .clock-labels span:before {content:"";display:inline-block;width:18px;vertical-align:middle;border-top:3px solid;margin-right:5px}
+.folio-home .clock-labels .night:before {border-top-style:dashed}
+@media(max-width:860px) {
+ .folio-home .clock-story {grid-template-columns:minmax(0,1fr);gap:14px}
+ .folio-home .clock-story figure {width:min(100%,510px);margin-inline:auto}
+}
+@media(max-width:520px) {
+ .folio-home .clock-story p {font-size:15px}
+ .folio-home .clock-labels strong {width:100%}
+ .folio-home .clock-story text {font-size:18px}
+ .folio-home .clock-story .scale {font-size:16px}
+}

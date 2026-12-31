@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN" data-title-zh="气温预报的输入消融实验 · 顾航" data-title-en="Temperature feature ablation · Hang Gu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>气温预报的输入消融实验 · 顾航</title>
+  <meta name="description" content="用南京附近相同的气温资料训练四组随机森林，比较起报时刻和历史气温对六小时预报误差的影响。">
+  <link rel="canonical" href="https://guhang2011.github.io/demos/temperature-lab/ablation/">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../fonts.css">
+  <link rel="stylesheet" href="../lab.css">
+  <link rel="stylesheet" href="ablation.css">
+  <script src="../../../reader.js?v=reader-v4" defer></script>
+  <script src="../../../academic.js?v=reader-v4" defer></script>
+  <script type="module" src="ablation.mjs"></script>
+</head>
+<body>
+  <header><nav class="wrap">
+    <a class="brand" href="../../../#home-lab">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1256c5"/><path d="M4 21l7-7 5 5 10-11M4 26l7-6 5 4 10-9" stroke="white" stroke-width="2" fill="none"/></svg>
+      <span data-zh="顾航" data-en="Hang Gu">顾航</span>
+    </a>
+    <a href="../models/" class="directory" data-zh="南京实验" data-en="Nanjing lab">南京实验</a>
+    <a href="../../../notebook/temperature-ablation.html" data-zh="实验笔记" data-en="Field notes">实验笔记</a>
+    <div class="settings">
+      <select data-directory-theme aria-label="外观" data-zh-label="外观" data-en-label="Appearance">
+        <option value="system" data-zh="自动" data-en="Auto">自动</option><option value="light" data-zh="浅色" data-en="Light">浅色</option><option value="dark" data-zh="深色" data-en="Dark">深色</option>
+      </select>
+      <button data-language="zh" lang="zh-CN" aria-label="中文">中</button>
+      <button data-language="en" lang="en" aria-label="English">EN</button>
+    </div>
+  </nav></header>
+
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <p class="eyebrow" data-zh="南京附近　/　2024 年 2 月　/　提前 6 小时" data-en="NANJING　/　FEB 2024　/　6 H LEAD">南京附近　/　2024 年 2 月　/　提前 6 小时</p>
+        <h1 data-zh="气温预报的输入消融实验" data-en="Temperature feature ablation">气温预报的输入消融实验</h1>
+      </div>
+      <p class="lead" data-zh="预报六小时后的气温，模型需要知道现在几点吗？用同一批数据训练四组随机森林，看看去掉时刻或历史气温后，误差变了多少。" data-en="Does a six-hour forecast need the time of day? Compare four random forests retrained on the same data with different temperature histories and clock inputs.">预报六小时后的气温，模型需要知道现在几点吗？用同一批数据训练四组随机森林，看看去掉时刻或历史气温后，误差变了多少。</p>
+    </div>
+    <p id="loading" role="status"><span data-zh="正在读取逐小时预报…" data-en="Loading hourly forecasts…">正在读取逐小时预报…</span></p>
+    <p id="error" hidden role="alert"><span data-zh="未能读取实验数据。" data-en="Could not load the forecasts.">未能读取实验数据。</span> <button id="retry" data-zh="重试" data-en="Retry">重试</button></p>
+    <noscript>请开启 JavaScript 或阅读下方的实验笔记。 Enable JavaScript or read the study below.</noscript>
+    <div id="experiment" hidden>
+      <div class="paired">
+        <section aria-labelledby="setup">
+          <div class="heading"><h2 id="setup" data-zh="选一组与完整模型对比" data-en="Compare with the full model">选一组与完整模型对比</h2>
+            <label class="seed"><span data-zh="种子" data-en="Seed">种子</span>
+              <select id="seed"><option>42</option><option>7</option><option>2024</option></select>
+            </label>
+          </div>
+          <p class="hint" data-zh="24 天平均绝对误差（MAE），单位 °C，越小越好。" data-en="Mean absolute error (MAE) over 24 days in °C. Lower is better.">24 天平均绝对误差（MAE），单位 °C，越小越好。</p>
+          <table id="options" aria-labelledby="setup">
+            <thead><tr><th scope="col" data-zh="气温输入" data-en="Inputs">气温输入</th><th scope="col" data-zh="保留时刻" data-en="With clock">保留时刻</th><th scope="col" data-zh="去掉时刻" data-en="No clock">去掉时刻</th></tr></thead>
+            <tbody>
+              <tr><th scope="row" data-zh="最近 24 小时" data-en="Last 24 hours">最近 24 小时</th>
+                <td><div class="fixed"><span data-zh="完整模型" data-en="Full model">完整模型</span><strong id="full"></strong></div></td>
+                <td><button data-model="noClock"><span data-zh="去掉时刻" data-en="No clock">去掉时刻</span><strong id="noClock"></strong></button></td>
+              </tr>
+              <tr><th scope="row" data-zh="仅起报时" data-en="Latest only">仅起报时</th>
+                <td><button data-model="short"><span data-zh="去掉历史" data-en="No history">去掉历史</span><strong id="short"></strong></button></td>
+                <td><button data-model="instant"><span data-zh="仅当前气温" data-en="Temp only">仅当前气温</span><strong id="instant"></strong></button></td>
+              </tr>
+            </tbody>
+          </table>
+          <p id="overall" aria-live="polite"></p>
+        </section>
+        <section aria-labelledby="daily">
+          <div class="heading">
+            <h2 id="daily" data-zh="哪几天误差变小了？" data-en="Which days improved?">哪几天误差变小了？</h2>
+            <button id="csv"><span data-zh="导出 CSV" data-en="Export CSV">导出 CSV</span> ↓</button>
+          </div>
+          <p class="hint" data-zh="柱高表示当天的 MAE 与完整模型的差值（°C）。点日期看逐小时预报。" data-en="Daily MAE minus full-model MAE. Choose a day for the hourly forecasts.">柱高表示当天的 MAE 与完整模型的差值（°C）。点日期看逐小时预报。</p>
+          <div class="key"><span id="worse"></span><span id="better"></span></div>
+          <div class="strip"><div class="axis" aria-hidden="true"><span id="upper"></span><span>0</span><span id="lower"></span></div><div id="days" role="group" aria-labelledby="daily"></div></div>
+          <p id="day-note"></p>
+        </section>
+      </div>
+      <div class="contrast"><strong><span data-zh="加上起报时刻，MAE 降低多少？" data-en="How much does the clock reduce MAE?">加上起报时刻，MAE 降低多少？</span></strong><div><span data-zh="仅起报气温" data-en="Current only">仅起报气温</span> <b id="clock-one"></b></div><div><span data-zh="有 24 小时气温" data-en="24 temperatures">有 24 小时气温</span> <b id="clock-day"></b></div></div>
+      <section class="detail" aria-labelledby="date">
+        <div class="inspect">
+          <div class="heading">
+            <h2 id="date"></h2>
+            <button id="gap"><span data-zh="定位最大分歧" data-en="Largest gap">定位最大分歧</span> ↗</button>
+          </div>
+          <div id="legend">
+            <span class="reference"><i></i><span data-zh="参考气温" data-en="ERA5">参考气温</span></span>
+            <span class="forest"><i></i><span data-zh="完整模型" data-en="Full model">完整模型</span></span>
+            <span class="selected"><i></i><span id="variant"></span></span>
+          </div>
+          <div id="graph" role="img" aria-labelledby="date chart-help"></div>
+          <p id="chart-help" class="sr" data-zh="下方滑块可逐小时读出三个气温值。" data-en="Use the slider to read all three hourly values.">下方滑块可逐小时读出三个气温值。</p>
+          <p id="fallback" class="hint" hidden data-zh="图表暂时无法显示，仍可用时间滑块逐小时检查。" data-en="The chart is unavailable. Use the slider to inspect each hour.">图表暂时无法显示，仍可用时间滑块逐小时检查。</p>
+          <label class="scrub"><span><span data-zh="目标时刻" data-en="Target">目标时刻</span> <strong id="time"></strong></span><input type="range" id="hour" min="0" max="23" step="1"></label>
+        </div>
+        <div class="numbers">
+          <p id="issue"></p>
+          <table id="readings">
+            <thead><tr><th scope="col" data-zh="气温来源" data-en="Source">气温来源</th><th scope="col" data-zh="气温 °C" data-en="Temp °C">气温 °C</th><th scope="col" data-zh="绝对误差 °C" data-en="Abs. error °C">绝对误差 °C</th></tr></thead>
+            <tbody>
+              <tr><th scope="row" data-zh="ERA5 参考" data-en="ERA5">ERA5 参考</th><td id="value-actual"></td><td>—</td></tr>
+              <tr class="forest"><th scope="row" data-zh="完整模型" data-en="Full model">完整模型</th><td id="value-full"></td><td id="err-full"></td></tr>
+              <tr class="selected"><th id="source" scope="row"></th><td id="value-selected"></td><td id="err-selected"></td></tr>
+            </tbody>
+          </table>
+          <p id="point" aria-live="polite"></p>
+          <p class="hint" data-zh="气温和误差分别保留两位小数，差值按原始精度计算。" data-en="Values are rounded separately. Differences use the saved precision.">气温和误差分别保留两位小数，差值按原始精度计算。</p>
+        </div>
+      </section>
+      <section class="examples">
+        <div>
+          <h2 data-zh="同样是 8.6 °C，六小时后呢？" data-en="Both started at 8.6 °C. What happened next?">同样是 8.6 °C，六小时后呢？</h2>
+          <p data-zh="2 月 10 日晚和 14 日早晨，起报时的气温相同。只用这一个数，模型两次会给出相同的预报。选下面两次预报，对照完整模型的结果。" data-en="On 10 February at night and 14 February in the morning the issue temperature was identical. A forest given only that value predicts the same temperature twice. Compare the two forecasts below.">2 月 10 日晚和 14 日早晨，起报时的气温相同。只用这一个数，模型两次会给出相同的预报。选下面两次预报，对照完整模型的结果。</p>
+          <div class="cases"><button data-case="11,3,instant" data-zh="10 日 21 时起报 →" data-en="10 Feb, 21:00 →">10 日 21 时起报 →</button><button data-case="14,12,instant" data-zh="14 日 06 时起报 →" data-en="14 Feb, 06:00 →">14 日 06 时起报 →</button></div>
+        </div>
+        <div>
+          <h2 data-zh="只看上午十点会漏掉什么？" data-en="What does the 10 am forecast miss?">只看上午十点会漏掉什么？</h2>
+          <p data-zh="2 月 15 日急降温。固定 24 个气温值，比较保留时刻和去掉时刻的两组预报。上午和晚上的结论相同吗？" data-en="On 15 February, temperatures dropped sharply. Keep the 24 temperature inputs and compare the models with and without the clock. Does the answer change by evening?">2 月 15 日急降温。固定 24 个气温值，比较保留时刻和去掉时刻的两组预报。上午和晚上的结论相同吗？</p>
+          <div class="cases"><button data-case="15,10,noClock" data-zh="看 10:00 →" data-en="Check 10:00 →">看 10:00 →</button><button data-case="15,22,noClock" data-zh="看 22:00 →" data-en="Check 22:00 →">看 22:00 →</button></div>
+        </div>
+      </section>
+    </div>
+    <footer>
+      <div class="links"><a href="../../../notebook/temperature-ablation.html" data-zh="阅读消融实验笔记 →" data-en="Read the study →">阅读消融实验笔记 →</a><a href="../models/" data-zh="原始五模型对比" data-en="Original comparison">原始五模型对比</a><a href="https://github.com/GuHang2011/GuHang2011.github.io/tree/main/demos/temperature-lab/ablation" data-zh="训练代码与复算" data-en="Training and verification">训练代码与复算</a><a href="results.json" data-zh="逐小时结果" data-en="Forecast data">逐小时结果</a></div>
+      <p data-zh="各项差值用原始精度计算。输入包含起报气温，可再加入此前 23 个整点的气温，以及起报小时的正弦和余弦。每种组合用 2023 年的 8,725 条样本分别训练。切换种子可检查随机性对结果的影响。" data-en="Differences use the saved precision. All models see the issue temperature. Optional inputs are 23 earlier readings and sine and cosine of the issue hour. Each combination was fit on 8,725 examples from 2023. Change seed to check variation across runs.">各项差值用原始精度计算。输入包含起报气温，可再加入此前 23 个整点的气温，以及起报小时的正弦和余弦。每种组合用 2023 年的 8,725 条样本分别训练。切换种子可检查随机性对结果的影响。</p>
+      <p data-zh="本页回看南京附近一个网格 2024 年 2 月 1 至 24 日的 576 个目标时刻，时间为北京时间。沿用已分析过的冬季样本，窗口重叠，假设资料即时可用。结果只描述这次对比。" data-en="This replay covers 576 target hours at one grid point near Nanjing on 1–24 February 2024, UTC+8. It revisits an already explored winter period with overlapping inputs and assumes immediate data availability.">本页回看南京附近一个网格 2024 年 2 月 1 至 24 日的 576 个目标时刻，时间为北京时间。沿用已分析过的冬季样本，窗口重叠，假设资料即时可用。结果只描述这次对比。</p>
+      <p><span data-zh="数据经整理与计算，来源为" data-en="Data processed from">数据经整理与计算，来源为</span> <a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://doi.org/10.24381/cds.adbb2d47">ERA5 / C3S / ECMWF</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+    </footer>
+  </main>
+</body>
+</html>

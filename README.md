@@ -2,9 +2,17 @@
 
 [个人主页](https://guhang2011.github.io/) · [项目与演示](https://guhang2011.github.io/projects.html) · [学习笔记](https://guhang2011.github.io/notebook/) · [简历](https://guhang2011.github.io/research/cv.html)
 
-这里整理我的前端与应用开发项目、教学案例和研究记录。先从首页的作物巡检、辅导员协作和配置化表单看起；项目目录收录 17 个项目入口，笔记集有 60 篇中英双语文章。
+这里整理我的前端与应用开发项目、教学案例和研究记录。先从首页的作物巡检、辅导员协作和配置化表单看起；项目目录收录 17 个项目入口，笔记集有 61 篇中英双语文章。
 
-This repository contains my engineering portfolio, project demonstrations and bilingual study notes. The homepage starts with crop inspection, campus collaboration and configurable forms. The directory includes 17 projects; the notebook contains 60 articles.
+This repository contains my engineering portfolio, project demonstrations and bilingual study notes. The homepage starts with crop inspection, campus collaboration and configurable forms. The directory includes 17 projects; the notebook contains 61 articles.
+
+## 知道现在几点，气温能报得更准吗？ · Time of day and temperature
+
+[比较四组输入](https://guhang2011.github.io/demos/temperature-lab/ablation/) · [阅读笔记](https://guhang2011.github.io/notebook/temperature-ablation.html) · [训练代码和复算](demos/temperature-lab/ablation/)
+
+在南京附近的同一网格上，分别用四组输入重新训练随机森林。只给起报气温时，加上起报时刻，平均绝对误差降低 0.895 °C。已有 24 个气温值时，降幅为 0.091 °C。这里比较的是 2024 年 2 月 1–24 日、随机种子 42 的 576 个六小时预报。
+
+At one grid point near Nanjing, adding the issue hour reduced MAE by 0.895 °C with only the current temperature and by 0.091 °C with a full day of readings. The experiment reuses a 24-day winter period. [Open-Meteo](https://open-meteo.com/) · [ERA5](https://doi.org/10.24381/cds.adbb2d47) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## 南京降水提醒实验 · How many extra alerts were useful?
 
